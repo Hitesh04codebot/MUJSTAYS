@@ -323,3 +323,22 @@ function format_link(?string $link): string {
     return BASE_URL . (str_starts_with($link, '/') ? '' : '/') . $link;
 }
 
+/**
+ * Recalculate and update the average rating and total reviews for a PG
+ */
+function recalculate_pg_rating(PDO $pdo, int $pg_id): void {
+    $stmt = $pdo->prepare("
+        SELECT COUNT(*) as total, AVG(rating) as avg_r 
+        FROM reviews 
+        WHERE pg_id = ? AND is_approved = 1
+    ");
+    $stmt->execute([$pg_id]);
+    $stats = $stmt->fetch();
+    $total = (int)($stats['total'] ?? 0);
+    $avg = $total > 0 ? round((float)$stats['avg_r'], 2) : 0.0;
+
+    $upd = $pdo->prepare("UPDATE pg_listings SET avg_rating = ?, total_reviews = ? WHERE id = ?");
+    $upd->execute([$avg, $total, $pg_id]);
+}
+
+

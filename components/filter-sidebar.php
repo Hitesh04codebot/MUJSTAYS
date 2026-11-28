@@ -43,12 +43,19 @@ $amenity_opts = [
     <!-- Price Range -->
     <div class="filter-section">
       <div class="filter-section-title">Monthly Rent</div>
-      <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px;font-weight:600;color:var(--primary)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;font-weight:700;color:var(--primary)">
         <span id="price-min-label">₹<?= number_format($f_min) ?></span>
+        <span style="font-size:12px;color:var(--text-muted);font-weight:500;">to</span>
         <span id="price-max-label">₹<?= number_format($f_max) ?></span>
       </div>
-      <input type="range" id="price-min" name="min_price" min="2000" max="20000" step="500" value="<?= $f_min ?>" style="width:100%;accent-color:var(--accent)">
-      <input type="range" id="price-max" name="max_price" min="2000" max="20000" step="500" value="<?= $f_max ?>" style="width:100%;accent-color:var(--accent)">
+      <div style="margin-bottom:8px">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:2px">Min Rent</div>
+        <input type="range" id="price-min" name="min_price" min="2000" max="20000" step="500" value="<?= $f_min ?>" style="width:100%;accent-color:var(--accent);cursor:pointer">
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:2px">Max Rent</div>
+        <input type="range" id="price-max" name="max_price" min="2000" max="20000" step="500" value="<?= $f_max ?>" style="width:100%;accent-color:var(--accent);cursor:pointer">
+      </div>
     </div>
 
     <!-- Room Type -->
@@ -123,3 +130,48 @@ $amenity_opts = [
     </button>
   </form>
 </aside>
+
+<script>
+(function() {
+  function initPriceRangeSliders() {
+    const minSlider = document.getElementById('price-min');
+    const maxSlider = document.getElementById('price-max');
+    const minLabel  = document.getElementById('price-min-label');
+    const maxLabel  = document.getElementById('price-max-label');
+
+    if (!minSlider || !maxSlider || !minLabel || !maxLabel) return;
+    if (minSlider.dataset.bound === 'true') return;
+    minSlider.dataset.bound = 'true';
+
+    function formatINR(val) {
+      return '₹' + Number(val).toLocaleString('en-IN');
+    }
+
+    minSlider.addEventListener('input', function() {
+      const minVal = parseInt(minSlider.value, 10);
+      const maxVal = parseInt(maxSlider.value, 10);
+      if (minVal > maxVal) {
+        maxSlider.value = minVal;
+        maxLabel.textContent = formatINR(minVal);
+      }
+      minLabel.textContent = formatINR(minSlider.value);
+    });
+
+    maxSlider.addEventListener('input', function() {
+      const minVal = parseInt(minSlider.value, 10);
+      const maxVal = parseInt(maxSlider.value, 10);
+      if (maxVal < minVal) {
+        minSlider.value = maxVal;
+        minLabel.textContent = formatINR(maxVal);
+      }
+      maxLabel.textContent = formatINR(maxSlider.value);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPriceRangeSliders);
+  } else {
+    initPriceRangeSliders();
+  }
+})();
+</script>

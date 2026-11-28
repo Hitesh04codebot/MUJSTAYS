@@ -85,7 +85,6 @@ $bk->execute($params); $bookings=$bk->fetchAll();
               <td>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
                   <a href="<?= BASE_URL ?>/pg-detail.php?id=<?= $b['pg_id'] ?>" class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></a>
-                  <a href="chat.php?with=<?= $b['owner_id'] ?>&pg_id=<?= $b['pg_id'] ?>" class="btn btn-ghost btn-sm" title="Chat"><i class="fas fa-comment"></i></a>
                   <?php if ($b['status']==='pending'): ?>
                   <form method="POST" onsubmit="return confirm('Cancel this booking?')">
                     <?= csrf_field() ?><input type="hidden" name="booking_id" value="<?= $b['id'] ?>">

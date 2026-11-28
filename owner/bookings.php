@@ -88,7 +88,6 @@ $bk->execute($params); $bookings=$bk->fetchAll();
           </div>
           <?php if ($b['status']==='pending'): ?>
           <div class="card-footer" style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
-            <a href="chat.php?with=<?= $b['student_id'] ?>&pg_id=<?= $b['pg_id'] ?>" class="btn btn-ghost btn-sm"><i class="fas fa-comment"></i> Chat</a>
             <form method="POST" style="display:flex;gap:8px">
               <?= csrf_field() ?><input type="hidden" name="booking_id" value="<?= $b['id'] ?>">
               <button name="action" value="confirm" class="btn btn-success btn-sm"><i class="fas fa-check"></i> Accept Booking</button>
@@ -102,10 +101,6 @@ $bk->execute($params); $bookings=$bk->fetchAll();
               <button type="submit" class="btn btn-danger btn-sm">Confirm Rejection</button>
               <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('reject-<?= $b['id'] ?>').style.display='none'">Cancel</button>
             </form>
-          </div>
-          <?php else: ?>
-          <div class="card-footer" style="display:flex;gap:10px;justify-content:flex-end">
-            <a href="chat.php?with=<?= $b['student_id'] ?>&pg_id=<?= $b['pg_id'] ?>" class="btn btn-ghost btn-sm"><i class="fas fa-comment"></i> Chat</a>
           </div>
           <?php endif; ?>
         </div>

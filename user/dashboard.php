@@ -122,7 +122,6 @@ $page_title = 'My Dashboard';
           <a href="<?= BASE_URL ?>/explore.php" class="btn btn-primary"><i class="fas fa-search"></i> Find PGs</a>
           <a href="saved.php" class="btn btn-outline"><i class="fas fa-heart"></i> Saved PGs</a>
           <a href="compare.php" class="btn btn-outline"><i class="fas fa-balance-scale"></i> Compare</a>
-          <a href="chat.php" class="btn btn-outline"><i class="fas fa-comments"></i> Messages</a>
           <a href="profile.php" class="btn btn-ghost"><i class="fas fa-user-edit"></i> Edit Profile</a>
         </div>
       </div>

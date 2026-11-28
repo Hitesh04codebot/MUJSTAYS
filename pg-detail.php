@@ -53,6 +53,88 @@ $dist_stmt->execute([$pg_id]);
 $rating_dist = [];
 foreach ($dist_stmt->fetchAll() as $row) $rating_dist[$row['rating']] = $row['cnt'];
 
+$review_error = '';
+$review_success = '';
+
+// Handle review submission from pg-detail.php
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'submit_pg_review') {
+    if (!is_logged_in() || current_role() !== 'student') {
+        $review_error = 'Only logged-in students can write a review.';
+    } elseif (!verify_csrf()) {
+        $review_error = 'Invalid security token. Please refresh and try again.';
+    } else {
+        $student_id = current_user_id();
+        $rating = (int)($_POST['rating'] ?? 0);
+        $comment = sanitize($_POST['review_text'] ?? '');
+
+        // Check if student has a confirmed or completed booking for this PG
+        $b_check = $pdo->prepare("
+            SELECT b.id 
+            FROM bookings b
+            WHERE b.pg_id = ? AND b.student_id = ? AND b.status IN ('confirmed', 'completed')
+            ORDER BY b.created_at DESC
+            LIMIT 1
+        ");
+        $b_check->execute([$pg_id, $student_id]);
+        $booking = $b_check->fetch();
+
+        if (!$booking) {
+            $review_error = 'To prevent fake reviews, only students who have stayed or have a confirmed booking at this PG can submit a review.';
+        } elseif ($rating < 1 || $rating > 5) {
+            $review_error = 'Please select a rating between 1 and 5 stars.';
+        } elseif (empty($comment)) {
+            $review_error = 'Please write a brief comment describing your stay.';
+        } else {
+            // Check if already reviewed
+            $r_check = $pdo->prepare("SELECT id FROM reviews WHERE pg_id = ? AND student_id = ?");
+            $r_check->execute([$pg_id, $student_id]);
+            if ($r_check->fetch()) {
+                $review_error = 'You have already reviewed this PG. You can manage or edit your review in your dashboard.';
+            } else {
+                $pdo->prepare("
+                    INSERT INTO reviews (pg_id, student_id, booking_id, rating, review_text, is_approved, created_at)
+                    VALUES (?, ?, ?, ?, ?, 1, NOW())
+                ")->execute([$pg_id, $student_id, $booking['id'], $rating, $comment]);
+
+                recalculate_pg_rating($pdo, $pg_id);
+                $review_success = 'Thank you! Your verified review has been published.';
+
+                // Refresh reviews and stats
+                $rev_stmt->execute([$pg_id]);
+                $reviews = $rev_stmt->fetchAll();
+                $dist_stmt->execute([$pg_id]);
+                $rating_dist = [];
+                foreach ($dist_stmt->fetchAll() as $row) $rating_dist[$row['rating']] = $row['cnt'];
+                $pg_ref = $pdo->prepare("SELECT avg_rating, total_reviews FROM pg_listings WHERE id = ?");
+                $pg_ref->execute([$pg_id]);
+                $pg_stats = $pg_ref->fetch();
+                $pg['avg_rating'] = $pg_stats['avg_rating'];
+                $pg['total_reviews'] = $pg_stats['total_reviews'];
+            }
+        }
+    }
+}
+
+// Check review eligibility for current user
+$student_can_review = false;
+$student_existing_review = null;
+if (is_logged_in() && current_role() === 'student') {
+    $student_id = current_user_id();
+    $chk_rev = $pdo->prepare("SELECT * FROM reviews WHERE pg_id = ? AND student_id = ? LIMIT 1");
+    $chk_rev->execute([$pg_id, $student_id]);
+    $student_existing_review = $chk_rev->fetch();
+
+    if (!$student_existing_review) {
+        $chk_b = $pdo->prepare("
+            SELECT id FROM bookings 
+            WHERE pg_id = ? AND student_id = ? AND status IN ('confirmed', 'completed') 
+            LIMIT 1
+        ");
+        $chk_b->execute([$pg_id, $student_id]);
+        $student_can_review = (bool)$chk_b->fetch();
+    }
+}
+
 // Check if saved
 $is_saved = false;
 if (is_logged_in() && current_role() === 'student') {
@@ -265,6 +347,14 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
         <div class="card" style="margin-bottom:24px">
           <div class="card-body">
             <h3 style="margin-bottom:20px"><i class="fas fa-star" style="color:#F39C12"></i> Student Reviews (<?= $pg['total_reviews'] ?>)</h3>
+
+            <?php if (!empty($review_error)): ?>
+              <div class="alert alert-error mb-16"><?= htmlspecialchars($review_error) ?></div>
+            <?php endif; ?>
+            <?php if (!empty($review_success)): ?>
+              <div class="alert alert-success mb-16"><?= htmlspecialchars($review_success) ?></div>
+            <?php endif; ?>
+
             <?php if ($pg['total_reviews'] > 0): ?>
             <div style="display:grid;grid-template-columns:auto 1fr;gap:24px;margin-bottom:28px;align-items:center">
               <div style="text-align:center">
@@ -283,6 +373,55 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
                 <?php endfor; ?>
               </div>
             </div>
+            <?php endif; ?>
+
+            <!-- Verified Review Submission Box -->
+            <?php if (!empty($student_existing_review)): ?>
+              <div style="background:var(--bg2);padding:14px 18px;border-radius:8px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                <div>
+                  <span class="badge badge-success" style="font-size:11px"><i class="fas fa-check-circle"></i> You reviewed this PG</span>
+                  <span style="font-size:13px;color:var(--text-muted);margin-left:8px">Your Rating: <?= $student_existing_review['rating'] ?>★</span>
+                </div>
+                <a href="<?= BASE_URL ?>/user/reviews.php" class="btn btn-outline btn-xs"><i class="fas fa-edit"></i> Edit / Manage in My Reviews</a>
+              </div>
+            <?php elseif (!empty($student_can_review)): ?>
+              <div class="card mb-24" style="border:1px solid var(--accent);background:var(--bg)">
+                <div class="card-body">
+                  <h4 style="margin-bottom:12px;color:var(--primary)"><i class="fas fa-pen-alt" style="color:var(--accent)"></i> Write a Review for Your Stay</h4>
+                  <form method="POST">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="submit_pg_review">
+                    <div class="form-group mb-12">
+                      <label class="form-label" style="font-weight:600;font-size:13px">Rating</label>
+                      <div class="stars-input" style="width:max-content">
+                        <?php for($i=5; $i>=1; $i--): ?>
+                          <input type="radio" id="pg_detail_star_<?= $i ?>" name="rating" value="<?= $i ?>" required>
+                          <label for="pg_detail_star_<?= $i ?>" title="<?= $i ?> stars"><i class="fas fa-star"></i></label>
+                        <?php endfor; ?>
+                      </div>
+                    </div>
+                    <div class="form-group mb-12">
+                      <label class="form-label" style="font-weight:600;font-size:13px">Your Experience</label>
+                      <textarea name="review_text" class="form-control" rows="3" placeholder="Share your experience about the rooms, food, wifi, owner behavior, and hostel vibe..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">
+                      <i class="fas fa-paper-plane"></i> Publish Verified Review
+                    </button>
+                  </form>
+                </div>
+              </div>
+            <?php elseif (is_logged_in() && current_role() === 'student'): ?>
+              <div style="margin-bottom:24px;padding:12px 16px;background:var(--bg);border:1px dashed var(--border);border-radius:8px;font-size:13px;color:var(--text-muted)">
+                <i class="fas fa-shield-alt" style="color:var(--accent)"></i> <strong>Verified Reviews Only:</strong> Only students who have stayed or have a confirmed booking at this PG can post a review to prevent false ratings.
+              </div>
+            <?php elseif (is_logged_in() && current_role() === 'owner'): ?>
+              <div style="margin-bottom:24px;padding:12px 16px;background:var(--bg);border:1px dashed var(--border);border-radius:8px;font-size:13px;color:var(--text-muted)">
+                <i class="fas fa-info-circle" style="color:var(--accent)"></i> <strong>Owner notice:</strong> Owners cannot review listings. You can reply to resident reviews below or in your Owner dashboard.
+              </div>
+            <?php else: ?>
+              <div style="margin-bottom:24px;padding:12px 16px;background:var(--bg);border:1px dashed var(--border);border-radius:8px;font-size:13px;color:var(--text-muted)">
+                <i class="fas fa-lock" style="color:var(--accent)"></i> Have you stayed here? <a href="<?= BASE_URL ?>/login.php" style="color:var(--primary);font-weight:700">Log in as student</a> to review your stay.
+              </div>
             <?php endif; ?>
 
             <?php if (empty($reviews)): ?>
@@ -304,7 +443,10 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
                         <?php endif; ?>
                       </div>
                       <div>
-                        <div style="font-weight:700;font-size:14px"><?= htmlspecialchars(explode(' ',$rev['student_name'])[0] . ' ' . (isset(explode(' ',$rev['student_name'])[1]) ? mb_substr(explode(' ',$rev['student_name'])[1],0,1).'.' : '')) ?></div>
+                        <div style="font-weight:700;font-size:14px;color:var(--text)">
+                          <?= htmlspecialchars($rev['student_name']) ?>
+                          <span class="badge badge-success" style="font-size:10px;margin-left:4px"><i class="fas fa-check-circle"></i> Verified Stay</span>
+                        </div>
                         <div style="font-size:12px;color:var(--text-muted)"><?= date('d M Y', strtotime($rev['created_at'])) ?></div>
                       </div>
                     </div>
@@ -313,14 +455,14 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
                     </div>
                   </div>
                   <?php if ($rev['review_text']): ?>
-                    <p style="color:var(--text);font-size:14px;margin-bottom:0;line-height:1.7"><?= htmlspecialchars($rev['review_text']) ?></p>
+                    <p style="color:var(--text);font-size:14px;margin-bottom:8px;line-height:1.7"><?= nl2br(htmlspecialchars($rev['review_text'])) ?></p>
                   <?php endif; ?>
-                  <?php if ($rev['owner_response']): ?>
-                    <div style="margin-top:14px;padding:12px;background:#fff;border-radius:8px;border-left:3px solid var(--accent)">
-                      <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px">🏠 Owner Response</div>
-                      <p style="font-size:13px;color:var(--text-muted);margin:0"><?= htmlspecialchars($rev['owner_response']) ?></p>
-                    </div>
-                  <?php endif; ?>
+
+                  <!-- Nested Discussion & Replies Thread -->
+                  <?php 
+                    $thread_review_id = (int)$rev['id']; 
+                    require 'components/review-thread.php'; 
+                  ?>
                 </div>
                 <?php endforeach; ?>
               </div>
@@ -390,12 +532,6 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
                 <a href="<?= BASE_URL ?>/login.php" style="color:var(--accent)">Login to see contact</a>
               <?php endif; ?>
             </div>
-
-            <?php if (is_logged_in()): ?>
-            <a href="<?= BASE_URL ?>/user/chat.php?with=<?= $pg['owner_user_id'] ?>&pg_id=<?= $pg_id ?>" class="btn btn-outline-accent btn-w100" style="margin-bottom:8px">
-              <i class="fas fa-comment"></i> Chat with Owner
-            </a>
-            <?php endif; ?>
 
             <a href="<?= BASE_URL ?>/contact.php?report_pg=<?= $pg_id ?>" style="font-size:12px;color:var(--text-muted);display:block;text-align:center;margin-top:8px">
               <i class="fas fa-flag"></i> Report this listing

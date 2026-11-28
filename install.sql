@@ -177,11 +177,42 @@ CREATE TABLE `reviews` (
   `is_flagged` TINYINT(1) DEFAULT 0,
   `is_approved` TINYINT(1) DEFAULT 1,
   `is_pinned` TINYINT(1) DEFAULT 0,
+  `appeal_status` ENUM('none', 'pending', 'dismissed', 'resolved') DEFAULT 'none',
+  `appeal_reason` TEXT DEFAULT NULL,
+  `appeal_created_at` DATETIME DEFAULT NULL,
   `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   CONSTRAINT `fk_review_pg` FOREIGN KEY (`pg_id`) REFERENCES `pg_listings` (`id`),
   CONSTRAINT `fk_review_student` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`),
   CONSTRAINT `fk_review_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 8b. Review Replies table (Nested Discussion)
+CREATE TABLE `review_replies` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `review_id` INT UNSIGNED NOT NULL,
+  `parent_id` INT UNSIGNED DEFAULT NULL,
+  `user_id` INT UNSIGNED NOT NULL,
+  `reply_text` TEXT NOT NULL,
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_reply_review` FOREIGN KEY (`review_id`) REFERENCES `reviews` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_reply_parent` FOREIGN KEY (`parent_id`) REFERENCES `review_replies` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_reply_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 8c. Review Reply Votes table (Upvotes/Downvotes)
+CREATE TABLE `review_reply_votes` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `reply_id` INT UNSIGNED NOT NULL,
+  `user_id` INT UNSIGNED NOT NULL,
+  `vote` TINYINT NOT NULL,
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_reply_user` (`reply_id`, `user_id`),
+  CONSTRAINT `fk_vote_reply` FOREIGN KEY (`reply_id`) REFERENCES `review_replies` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_vote_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 9. Messages table

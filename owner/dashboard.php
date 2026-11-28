@@ -126,16 +126,17 @@ $chart_values = array_column($chart_data,'net');
               <td style="font-weight:700"><?= format_currency($b['total_amount']) ?></td>
               <td><?= status_badge($b['status']) ?></td>
               <td>
+                <?php if ($b['status']==='pending'): ?>
                 <div style="display:flex;gap:6px">
-                  <?php if ($b['status']==='pending'): ?>
                   <form method="POST" action="bookings.php" style="display:inline">
                     <?= csrf_field() ?><input type="hidden" name="booking_id" value="<?= $b['id'] ?>">
                     <button name="action" value="confirm" class="btn btn-success btn-sm">Accept</button>
                     <button name="action" value="reject" class="btn btn-danger btn-sm" onclick="return confirm('Reject this booking?')">Reject</button>
                   </form>
-                  <?php endif; ?>
-                  <a href="chat.php?with=<?= $b['student_id'] ?>&pg_id=<?= $b['pg_id'] ?>" class="btn btn-ghost btn-sm" title="Chat"><i class="fas fa-comment"></i></a>
                 </div>
+                <?php else: ?>
+                  <span style="color:var(--text-muted);font-size:12px;">—</span>
+                <?php endif; ?>
               </td>
             </tr>
             <?php endforeach; ?>

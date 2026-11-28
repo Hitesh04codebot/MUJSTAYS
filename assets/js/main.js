@@ -187,4 +187,140 @@
     });
   });
 
+  // ---- Price Range Slider Realtime Labels ----
+  function initPriceRangeSliders() {
+    const minSlider = document.getElementById('price-min');
+    const maxSlider = document.getElementById('price-max');
+    const minLabel  = document.getElementById('price-min-label');
+    const maxLabel  = document.getElementById('price-max-label');
+
+    if (!minSlider || !maxSlider || !minLabel || !maxLabel) return;
+    if (minSlider.dataset.bound === 'true') return;
+    minSlider.dataset.bound = 'true';
+
+    function formatINR(val) {
+      return '₹' + Number(val).toLocaleString('en-IN');
+    }
+
+    minSlider.addEventListener('input', function() {
+      const minVal = parseInt(minSlider.value, 10);
+      const maxVal = parseInt(maxSlider.value, 10);
+      if (minVal > maxVal) {
+        maxSlider.value = minVal;
+        maxLabel.textContent = formatINR(minVal);
+      }
+      minLabel.textContent = formatINR(minSlider.value);
+    });
+
+    maxSlider.addEventListener('input', function() {
+      const minVal = parseInt(minSlider.value, 10);
+      const maxVal = parseInt(maxSlider.value, 10);
+      if (maxVal < minVal) {
+        minSlider.value = maxVal;
+        minLabel.textContent = formatINR(maxVal);
+      }
+      maxLabel.textContent = formatINR(maxSlider.value);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPriceRangeSliders);
+  } else {
+    initPriceRangeSliders();
+  }
+
+  // ---- Review Discussion System (Nested Replies & Voting) ----
+  window.toggleThread = function(reviewId) {
+    const el = document.getElementById('thread-content-' + reviewId);
+    const btn = document.getElementById('thread-toggle-btn-' + reviewId);
+    if (!el) return;
+    const isHidden = el.style.display === 'none';
+    el.style.display = isHidden ? 'block' : 'none';
+    if (btn) btn.textContent = isHidden ? 'Hide Discussion' : 'Show Discussion';
+  };
+
+  window.toggleSubReplyForm = function(replyId) {
+    const el = document.getElementById('sub-reply-form-' + replyId);
+    if (!el) return;
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    if (el.style.display === 'block') {
+      const input = el.querySelector('input[name="reply_text"]');
+      if (input) input.focus();
+    }
+  };
+
+  window.submitReply = function(e, reviewId, parentId) {
+    e.preventDefault();
+    const form = e.target;
+    const input = form.querySelector('input[name="reply_text"]') || form.querySelector('textarea[name="reply_text"]');
+    const text = input ? input.value.trim() : '';
+    if (!text) return;
+
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) { btn.disabled = true; btn.dataset.origText = btn.innerHTML; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; }
+
+    fetch(window.BASE_URL + '/api/review-reply.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        review_id: reviewId,
+        parent_id: parentId,
+        reply_text: text,
+        csrf: window.CSRF_TOKEN
+      })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        if (window.showToast) showToast(data.message, 'success');
+        setTimeout(() => location.reload(), 300);
+      } else {
+        if (window.showToast) showToast(data.message || 'Failed to post reply', 'error');
+        if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.origText; }
+      }
+    })
+    .catch(err => {
+      if (window.showToast) showToast('Network error while posting reply.', 'error');
+      if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.origText; }
+    });
+  };
+
+  window.voteReply = function(replyId, voteVal) {
+    fetch(window.BASE_URL + '/api/review-vote.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        reply_id: replyId,
+        vote: voteVal,
+        csrf: window.CSRF_TOKEN
+      })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        const scoreEl = document.getElementById('score-' + replyId);
+        if (scoreEl) scoreEl.textContent = data.score;
+
+        const replyCard = document.getElementById('reply-' + replyId);
+        if (replyCard) {
+          const upBtn = replyCard.querySelector('.vote-up');
+          const downBtn = replyCard.querySelector('.vote-down');
+          if (upBtn) {
+            upBtn.style.color = data.user_vote === 1 ? 'var(--success)' : 'var(--text-muted)';
+            if (data.user_vote === 1) upBtn.classList.add('voted'); else upBtn.classList.remove('voted');
+          }
+          if (downBtn) {
+            downBtn.style.color = data.user_vote === -1 ? 'var(--danger)' : 'var(--text-muted)';
+            if (data.user_vote === -1) downBtn.classList.add('voted'); else downBtn.classList.remove('voted');
+          }
+        }
+      } else {
+        if (window.showToast) showToast(data.message || 'Failed to vote', 'warning');
+      }
+    })
+    .catch(err => {
+      if (window.showToast) showToast('Network error while voting.', 'error');
+    });
+  };
+
 })();

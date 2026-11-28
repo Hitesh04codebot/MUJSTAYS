@@ -92,9 +92,6 @@ $unread_notifs = unread_notification_count($pdo_side, (int)($_SESSION['user_id']
             </a>
 
             <div class="sidebar-section">Engagement</div>
-            <a href="chat.php" class="sidebar-link <?= $current_page == 'chat.php' ? 'active' : '' ?>">
-                <i class="fas fa-comments"></i> Messages
-            </a>
             <a href="reviews.php" class="sidebar-link <?= $current_page == 'reviews.php' ? 'active' : '' ?>">
                 <i class="fas fa-star"></i> Reviews
             </a>
@@ -121,9 +118,6 @@ $unread_notifs = unread_notification_count($pdo_side, (int)($_SESSION['user_id']
             </a>
 
             <div class="sidebar-section">Activity</div>
-            <a href="chat.php" class="sidebar-link <?= $current_page == 'chat.php' ? 'active' : '' ?>">
-                <i class="fas fa-comments"></i> Messages
-            </a>
             <a href="notifications.php" class="sidebar-link <?= $current_page == 'notifications.php' ? 'active' : '' ?>">
                 <i class="fas fa-bell"></i> Notifications
                 <?php if ($unread_notifs > 0): ?><span class="badge badge-danger" style="font-size:10px;margin-left:auto"><?= $unread_notifs ?></span><?php endif; ?>
