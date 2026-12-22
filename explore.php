@@ -99,6 +99,8 @@ $base_paginate_url = '?' . http_build_query($get_without_page);
   <meta name="csrf-token" content="<?= csrf_token() ?>">
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body class="has-editorial-hero">
 
@@ -131,8 +133,8 @@ $base_paginate_url = '?' . http_build_query($get_without_page);
         </p>
       </div>
       <div class="view-toggle" style="display:flex; background: rgba(10,47,92,0.65); padding: 5px; border-radius: 30px; border: 1px solid rgba(120,199,232,0.2);">
-        <button class="btn btn-sm active" style="border-radius: 25px; padding: 6px 20px; background: var(--primary); color: #fff;"><i class="fas fa-th-large"></i> Grid</button>
-        <button class="btn btn-sm" style="border-radius: 25px; padding: 6px 20px; background:none; color: rgba(221,244,255,0.75);" title="Map View coming soon"><i class="fas fa-map-marked-alt"></i> Map</button>
+        <button id="btn-grid-view" type="button" onclick="setExploreView('grid')" class="btn btn-sm active" style="border-radius: 25px; padding: 6px 20px; background: var(--primary); color: #fff;"><i class="fas fa-th-large"></i> Grid</button>
+        <button id="btn-map-view" type="button" onclick="setExploreView('map')" class="btn btn-sm" style="border-radius: 25px; padding: 6px 20px; background:none; color: rgba(221,244,255,0.75);"><i class="fas fa-map-marked-alt"></i> Map</button>
       </div>
     </div>
   </div>
@@ -201,11 +203,12 @@ window.addEventListener('scroll', function() {
             <a href="<?= BASE_URL ?>/explore.php" class="btn btn-primary">Clear All Filters</a>
           </div>
         <?php else: ?>
-          <div class="pg-grid">
+          <div class="pg-grid" id="explore-grid-view">
             <?php foreach ($listings as $pg): ?>
               <?php require 'components/pg-card.php'; ?>
             <?php endforeach; ?>
           </div>
+          <div id="explore-map-view" style="display:none; height:540px; border-radius:16px; border:1px solid var(--border); overflow:hidden; margin-bottom:24px;"></div>
           <?= pagination_html($pag, $base_paginate_url) ?>
         <?php endif; ?>
       </div>
@@ -217,7 +220,65 @@ window.addEventListener('scroll', function() {
 <?php require_once 'components/footer.php'; ?>
 <style>
 @media(max-width:991px){#mobile-filter-toggle{display:block!important}#filter-sidebar{display:none}}
+@keyframes viewFadeSlide {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.view-animate { animation: viewFadeSlide 0.42s cubic-bezier(.22, 1, .36, 1) both; }
 </style>
+<script>
+let exploreMap = null;
+const exploreListings = <?= json_encode(array_map(fn($p) => [
+  'title' => $p['title'],
+  'slug'  => $p['slug'],
+  'price' => format_currency($p['price_min']),
+  'area'  => $p['area_name'] ?? 'Near MUJ',
+  'lat'   => !empty($p['latitude']) ? (float)$p['latitude'] : null,
+  'lng'   => !empty($p['longitude']) ? (float)$p['longitude'] : null,
+], $listings)) ?>;
+
+function setExploreView(mode) {
+  const grid = document.getElementById('explore-grid-view');
+  const mapEl = document.getElementById('explore-map-view');
+  const btnGrid = document.getElementById('btn-grid-view');
+  const btnMap = document.getElementById('btn-map-view');
+  if (!grid || !mapEl) return;
+
+  if (mode === 'map') {
+    grid.style.display = 'none';
+    mapEl.style.display = 'block';
+    mapEl.classList.remove('view-animate');
+    void mapEl.offsetWidth;
+    mapEl.classList.add('view-animate');
+    btnMap.style.background = 'var(--primary)'; btnMap.style.color = '#fff';
+    btnGrid.style.background = 'none'; btnGrid.style.color = 'rgba(221,244,255,0.75)';
+    if (!exploreMap) {
+      exploreMap = L.map('explore-map-view').setView([26.8439, 75.5652], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(exploreMap);
+      exploreListings.forEach((pg, i) => {
+        const lat = pg.lat ?? (26.8439 + (i % 5 - 2) * 0.003);
+        const lng = pg.lng ?? (75.5652 + (Math.floor(i / 5) - 1) * 0.004);
+        L.marker([lat, lng]).addTo(exploreMap)
+          .bindPopup(`<strong>${pg.title}</strong><br>${pg.area} · ${pg.price}/mo<br><a href="<?= BASE_URL ?>/pg-detail.php?slug=${pg.slug}">View PG &rarr;</a>`);
+      });
+    }
+    setTimeout(() => {
+      exploreMap.invalidateSize();
+      exploreMap.flyTo([26.8439, 75.5652], 14, { duration: 0.9 });
+    }, 120);
+  } else {
+    mapEl.style.display = 'none';
+    grid.style.display = 'grid';
+    grid.classList.remove('view-animate');
+    void grid.offsetWidth;
+    grid.classList.add('view-animate');
+    btnGrid.style.background = 'var(--primary)'; btnGrid.style.color = '#fff';
+    btnMap.style.background = 'none'; btnMap.style.color = 'rgba(221,244,255,0.75)';
+  }
+}
+</script>
 </body>
 </html>
 

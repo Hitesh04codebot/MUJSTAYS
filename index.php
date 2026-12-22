@@ -88,6 +88,9 @@ $areas_icons = [
 
 <!-- ============ HERO (EDITORIAL) ============ -->
 <section class="hero hero-editorial">
+  <video class="hero-bg-video" autoplay muted loop playsinline>
+    <source src="<?= BASE_URL ?>/assets/images/hero-video.mp4" type="video/mp4">
+  </video>
   <div class="container">
     <div class="hero-stage">
       <!-- Oversized Background Typography -->
@@ -262,7 +265,7 @@ window.addEventListener('scroll', function() {
 <?php endif; ?>
 
 <!-- ============ STATS BAR ============ -->
-<section class="stats-section" style="background:var(--primary);padding:56px 0">
+<section class="stats-section" style="background: linear-gradient(rgba(7,27,58,0.78), rgba(7,27,58,0.78)), url('<?= BASE_URL ?>/assets/images/hero-living.jpg') center/cover no-repeat; padding:56px 0">
   <div class="container">
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:32px;text-align:center">
       <div>
@@ -341,7 +344,7 @@ window.addEventListener('scroll', function() {
 <!-- ============ OWNER CTA ============ -->
 <section class="section">
   <div class="container">
-    <div class="cta-banner">
+    <div class="cta-banner" style="background: linear-gradient(rgba(7,27,58,0.76), rgba(7,27,58,0.76)), url('<?= BASE_URL ?>/assets/images/hero-pg.jpg') center/cover no-repeat;">
       <div style="font-size:32px;margin-bottom:16px;color:rgba(255,255,255,.9)"><i class="fas fa-building"></i></div>
       <h2>Are You a PG Owner?</h2>
       <p>List your property on MUJSTAYS and reach 10,000+ MUJ students actively searching for accommodation. Free to list, no upfront costs.</p>
@@ -349,7 +352,7 @@ window.addEventListener('scroll', function() {
         <a href="<?= BASE_URL ?>/signup.php?role=owner" class="btn btn-accent btn-xl">
           <i class="fas fa-plus"></i> List Your PG Free
         </a>
-        <a href="<?= BASE_URL ?>/about.php" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.5)">
+        <a href="<?= BASE_URL ?>/about.php" class="btn btn-outline" style="color:#fff !important;border-color:rgba(255,255,255,.55)">
           Learn More
         </a>
       </div>

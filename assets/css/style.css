@@ -1004,8 +1004,27 @@ tbody tr:last-child td { border-bottom: none; }
   padding: 100px 0 56px;
   min-height: auto;
   display: block;
+  position: relative;
+  overflow: hidden;
 }
 .hero-editorial::before { display: none; }
+.hero-bg-video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+}
+.hero-editorial::after {
+  content: ''; position: absolute; inset: 0;
+  background: rgba(7, 27, 58, 0.58);
+  z-index: 1;
+  pointer-events: none;
+}
+.hero-editorial > .container {
+  position: relative;
+  z-index: 2;
+}
 .hero-stage {
   position: relative;
   display: grid; grid-template-columns: 1.05fr 1fr;
