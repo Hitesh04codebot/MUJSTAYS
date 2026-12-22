@@ -1,6 +1,8 @@
 <?php
 // api/book-pg.php — Create booking
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once '../config/config.php';
 require_once '../includes/db.php';
 require_once '../includes/auth_check.php';
@@ -35,15 +37,26 @@ if ($dup->fetch()) { echo json_encode(['error'=>'You already have an active book
 $total = ($rt['price_per_month']*$duration)+$rt['security_deposit'];
 $advance= $pay_opt==='online' ? $rt['security_deposit'] : 0;
 
-$pdo->prepare("INSERT INTO bookings (student_id, pg_id, room_type_id, owner_id, move_in_date, duration_months, total_amount, advance_paid, security_deposit, payment_option, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')")
-    ->execute([$uid, $pg_id, $rt_id, $rt['owner_id'], $mov_in, $duration, $total, $advance, $rt['security_deposit'], $pay_opt]);
-$booking_id = $pdo->lastInsertId();
+try {
+    $pdo->prepare("INSERT INTO bookings (student_id, pg_id, room_type_id, owner_id, move_in_date, duration_months, total_amount, advance_paid, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')")
+        ->execute([$uid, $pg_id, $rt_id, $rt['owner_id'], $mov_in, $duration, $total, $advance]);
+    $booking_id = (int)$pdo->lastInsertId();
+} catch (Throwable $e) {
+    echo json_encode(['error' => 'Database error: ' . $e->getMessage()]);
+    exit;
+}
 
-// Notify owner
-create_notification($pdo,$rt['owner_id'],'booking_request','New Booking Request 🔔','A student has sent a booking request for "'.$rt['pg_title'].'". Review it now.','/owner/bookings.php');
+// Notify owner (non-blocking)
+try {
+    create_notification($pdo,$rt['owner_id'],'booking_request','New Booking Request 🔔','A student has sent a booking request for "'.$rt['pg_title'].'". Review it now.','/owner/bookings.php');
+} catch (Throwable $e) {}
 
-// Send request confirmation email
-$student=$pdo->prepare("SELECT * FROM users WHERE id=?"); $student->execute([$uid]); $student=$student->fetch();
-send_booking_request_email($student['email'],$student['name'],$rt['pg_title'],$mov_in,$total,$booking_id);
+// Send request confirmation email (non-blocking)
+try {
+    $student=$pdo->prepare("SELECT * FROM users WHERE id=?"); $student->execute([$uid]); $student=$student->fetch();
+    if ($student) {
+        send_booking_request_email($student['email'],$student['name'],$rt['pg_title'],$mov_in,$total,$booking_id);
+    }
+} catch (Throwable $e) {}
 
 echo json_encode(['success'=>true,'booking_id'=>$booking_id,'message'=>'Booking request sent! The owner will confirm within 24 hours.']);

@@ -56,8 +56,8 @@ $recent_stmt = $pdo->query("
            (SELECT file_path FROM pg_images WHERE pg_id = p.id AND is_cover = 1 LIMIT 1) AS cover_image
     FROM pg_listings p
     JOIN areas a ON p.area_id = a.id
-    WHERE p.status = 'approved' AND p.is_deleted = 0
-    ORDER BY p.created_at DESC LIMIT 6
+    WHERE p.status = 'approved' AND p.is_deleted = 0 AND p.total_reviews > 0 AND p.avg_rating >= 4.0
+    ORDER BY p.avg_rating DESC, p.created_at DESC LIMIT 3
 ");
 $recent_pgs = $recent_stmt->fetchAll();
 

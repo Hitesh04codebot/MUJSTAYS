@@ -83,13 +83,37 @@ $users->execute($params); $users=$users->fetchAll();
       <table>
         <thead><tr><th>User</th><th>Role</th><th>Status</th><th>KYC</th><th>Activity</th><th>Joined</th><th>Actions</th></tr></thead>
         <tbody>
-          <?php foreach($users as $u): ?>
+          <?php foreach($users as $u):
+            $kyc_url = '';
+            if (!empty($u['kyc_path'])) {
+              $kyc_url = preg_match('#^https?://#i', $u['kyc_path']) ? $u['kyc_path'] : BASE_URL . '/' . ltrim($u['kyc_path'], '/');
+            }
+            $u_status = !$u['is_active'] ? 'Blocked' : ($u['is_verified'] ? 'Active' : 'Unverified');
+            $u_activity = $u['role'] === 'student'
+              ? ($u['total_bookings'] . ' booking' . ($u['total_bookings'] != 1 ? 's' : ''))
+              : ($u['role'] === 'owner' ? ($u['active_listings'] . ' active listing' . ($u['active_listings'] != 1 ? 's' : '')) : '—');
+            $u_kyc_label = $u['is_kyc_verified'] ? 'Verified' : (!empty($u['kyc_status']) ? ucfirst($u['kyc_status']) : 'No Upload');
+            $u_payload = htmlspecialchars(json_encode([
+              'name' => $u['name'],
+              'email' => $u['email'],
+              'phone' => $u['phone'] ?: 'Not provided',
+              'role' => ucfirst($u['role']),
+              'status' => $u_status,
+              'joined' => date('d M Y', strtotime($u['created_at'])),
+              'activity' => $u_activity,
+              'business_name' => $u['business_name'] ?? '',
+              'property_address' => $u['property_address'] ?? '',
+              'kyc_status' => $u['role'] === 'owner' ? $u_kyc_label : '',
+              'kyc_type' => $u['kyc_type'] ?? '',
+              'kyc_url' => $kyc_url,
+            ]), ENT_QUOTES, 'UTF-8');
+          ?>
           <tr>
             <td>
-              <div style="display:flex;align-items:center;gap:10px">
+              <div style="display:flex;align-items:center;gap:10px;cursor:pointer" data-user="<?= $u_payload ?>" onclick="openUserProfileModal(this)" title="Click to view profile details">
                 <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0"><?= strtoupper(mb_substr($u['name'],0,1)) ?></div>
                 <div>
-                  <div style="font-weight:600;font-size:14px"><?= htmlspecialchars($u['name']) ?></div>
+                  <div style="font-weight:600;font-size:14px;color:var(--primary)"><?= htmlspecialchars($u['name']) ?></div>
                   <div style="font-size:12px;color:var(--text-muted)"><?= htmlspecialchars($u['email']) ?></div>
                   <?php if ($u['phone']): ?><div style="font-size:11px;color:var(--text-muted)"><?= htmlspecialchars($u['phone']) ?></div><?php endif; ?>
                 </div>
@@ -102,21 +126,26 @@ $users->execute($params); $users=$users->fetchAll();
               <?php else: ?><span class="badge badge-warning">Unverified</span><?php endif; ?>
             </td>
             <td>
-              <?php if ($u['role']==='owner'): ?>
+              <?php if ($u['role']==='owner'):
+                $kyc_url = '';
+                if (!empty($u['kyc_path'])) {
+                  $kyc_url = preg_match('#^https?://#i', $u['kyc_path']) ? $u['kyc_path'] : BASE_URL . '/' . ltrim($u['kyc_path'], '/');
+                }
+              ?>
                 <?php if ($u['is_kyc_verified']): ?><span class="badge badge-success">✓ Verified</span>
                 <?php elseif ($u['kyc_status'] === 'rejected'): ?>
                   <span class="badge badge-danger">Rejected</span>
-                  <div style="margin-top:4px"><a href="<?= BASE_URL . '/' . $u['kyc_path'] ?>" target="_blank" class="btn btn-ghost btn-sm" style="padding:2px 5px;font-size:10px;color:var(--accent)"><i class="fas fa-file-alt"></i> View ID</a></div>
+                  <?php if ($kyc_url): ?>
+                    <div style="margin-top:6px"><a href="<?= htmlspecialchars($kyc_url) ?>" target="_blank" title="View full ID"><img src="<?= htmlspecialchars($kyc_url) ?>" alt="ID Proof" style="width:64px;height:42px;object-fit:cover;border-radius:6px;border:1px solid var(--border);display:block"></a></div>
+                  <?php endif; ?>
                 <?php elseif ($u['kyc_status'] === 'pending'): ?>
                   <span class="badge badge-warning">Pending</span>
-                  <?php if (!empty($u['kyc_path'])): ?>
-                    <div style="margin-top:4px"><a href="<?= BASE_URL . '/' . $u['kyc_path'] ?>" target="_blank" class="btn btn-ghost btn-sm" style="padding:2px 5px;font-size:10px;color:var(--accent)"><i class="fas fa-file-alt"></i> View ID Proof</a></div>
-                  <?php endif; ?>
-                  <form method="POST" style="display:inline-block;margin-top:4px">
-                    <?= csrf_field() ?><input type="hidden" name="user_id" value="<?= $u['id'] ?>">
-                    <button name="action" value="verify_kyc" class="btn btn-success btn-sm" style="padding:3px 8px;font-size:11px" onclick="return confirm('Verify KYC for this owner?')">Verify</button>
-                    <button name="action" value="reject_kyc" class="btn btn-danger btn-sm" style="padding:3px 8px;font-size:11px">Reject</button>
-                  </form>
+                  <div style="margin-top:6px">
+                    <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11px"
+                            onclick="openKycModal(<?= (int)$u['id'] ?>, <?= htmlspecialchars(json_encode($u['name']), ENT_QUOTES, 'UTF-8') ?>, <?= htmlspecialchars(json_encode($u['kyc_type'] ?? 'Government ID'), ENT_QUOTES, 'UTF-8') ?>, <?= htmlspecialchars(json_encode($kyc_url), ENT_QUOTES, 'UTF-8') ?>)">
+                      <i class="fas fa-id-card"></i> View Full ID
+                    </button>
+                  </div>
                 <?php else: ?>
                   <span class="badge badge-ghost">No Upload</span>
                 <?php endif; ?>
@@ -148,4 +177,112 @@ $users->execute($params); $users=$users->fetchAll();
   </div>
 </div>
 <?php require_once '../components/footer.php'; ?>
+
+<!-- User Profile Modal -->
+<div class="modal-overlay" id="user-profile-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal" style="max-width:520px">
+    <button class="modal-close" onclick="document.getElementById('user-profile-modal').classList.remove('open')">&times;</button>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+      <div id="upm-avatar" style="width:50px;height:50px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px;flex-shrink:0"></div>
+      <div>
+        <h3 id="upm-name" style="margin:0 0 4px 0;color:var(--primary)"></h3>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span id="upm-role" class="badge badge-info"></span>
+          <span id="upm-status" class="badge"></span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--bg2);padding:14px;border-radius:10px;font-size:13px;margin-bottom:16px">
+      <div><div style="color:var(--text-muted);font-size:11px">Email</div><div id="upm-email" style="font-weight:600;word-break:break-all"></div></div>
+      <div><div style="color:var(--text-muted);font-size:11px">Phone</div><div id="upm-phone" style="font-weight:600"></div></div>
+      <div><div style="color:var(--text-muted);font-size:11px">Joined</div><div id="upm-joined" style="font-weight:600"></div></div>
+      <div><div style="color:var(--text-muted);font-size:11px">Activity</div><div id="upm-activity" style="font-weight:600"></div></div>
+    </div>
+
+    <div id="upm-owner-section" style="display:none;border-top:1px solid var(--border);padding-top:14px">
+      <h4 style="margin:0 0 10px 0;font-size:14px;color:var(--primary)">Owner &amp; KYC Details</h4>
+      <div id="upm-owner-meta" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;margin-bottom:12px"></div>
+      <div id="upm-kyc-wrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- KYC Review Modal -->
+<div class="modal-overlay" id="kyc-review-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal" style="max-width:600px">
+    <button class="modal-close" onclick="document.getElementById('kyc-review-modal').classList.remove('open')">&times;</button>
+    <h3 id="kyc-modal-title" style="margin:0 0 4px 0;color:var(--primary)">KYC Verification</h3>
+    <div id="kyc-modal-type" style="font-size:13px;color:var(--text-muted);margin-bottom:14px"></div>
+    <div id="kyc-modal-img-wrap" style="margin-bottom:18px;text-align:center;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px"></div>
+    <form method="POST" style="display:flex;gap:10px;justify-content:flex-end">
+      <?= csrf_field() ?>
+      <input type="hidden" name="user_id" id="kyc-modal-uid" value="">
+      <button type="submit" name="action" value="reject_kyc" class="btn btn-danger" onclick="return confirm('Reject KYC for this owner?')">
+        <i class="fas fa-times"></i> Reject
+      </button>
+      <button type="submit" name="action" value="verify_kyc" class="btn btn-success" onclick="return confirm('Approve KYC for this owner?')">
+        <i class="fas fa-check"></i> Approve
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+function openKycModal(uid, name, docType, url) {
+  document.getElementById('kyc-modal-uid').value = uid;
+  document.getElementById('kyc-modal-title').textContent = 'KYC Verification — ' + name;
+  document.getElementById('kyc-modal-type').textContent = 'Document Type: ' + docType;
+  const wrap = document.getElementById('kyc-modal-img-wrap');
+  if (url) {
+    wrap.innerHTML = `<img src="${url}" alt="KYC ID" style="max-width:100%;max-height:420px;object-fit:contain;border-radius:6px">`;
+  } else {
+    wrap.innerHTML = '<div style="padding:24px;color:var(--text-muted)">No document image available.</div>';
+  }
+  document.getElementById('kyc-review-modal').classList.add('open');
+}
+
+function openUserProfileModal(el) {
+  const u = JSON.parse(el.dataset.user);
+  document.getElementById('upm-avatar').textContent = (u.name || 'U').charAt(0).toUpperCase();
+  document.getElementById('upm-name').textContent = u.name;
+  document.getElementById('upm-role').textContent = u.role;
+
+  const statusEl = document.getElementById('upm-status');
+  statusEl.textContent = u.status;
+  statusEl.className = 'badge ' + (u.status === 'Active' ? 'badge-success' : (u.status === 'Blocked' ? 'badge-danger' : 'badge-warning'));
+
+  document.getElementById('upm-email').textContent = u.email;
+  document.getElementById('upm-phone').textContent = u.phone;
+  document.getElementById('upm-joined').textContent = u.joined;
+  document.getElementById('upm-activity').textContent = u.activity;
+
+  const ownerSec = document.getElementById('upm-owner-section');
+  const ownerMeta = document.getElementById('upm-owner-meta');
+  const kycWrap = document.getElementById('upm-kyc-wrap');
+
+  if (u.role === 'Owner') {
+    ownerSec.style.display = 'block';
+    let metaHtml = `<div><div style="color:var(--text-muted);font-size:11px">KYC Status</div><div style="font-weight:600">${u.kyc_status}</div></div>`;
+    if (u.kyc_type) metaHtml += `<div><div style="color:var(--text-muted);font-size:11px">Document Type</div><div style="font-weight:600">${u.kyc_type}</div></div>`;
+    if (u.business_name) metaHtml += `<div><div style="color:var(--text-muted);font-size:11px">Business Name</div><div style="font-weight:600">${u.business_name}</div></div>`;
+    if (u.property_address) metaHtml += `<div><div style="color:var(--text-muted);font-size:11px">Property Address</div><div style="font-weight:600">${u.property_address}</div></div>`;
+    ownerMeta.innerHTML = metaHtml;
+
+    if (u.kyc_url) {
+      kycWrap.innerHTML = `
+        <div style="color:var(--text-muted);font-size:11px;margin-bottom:6px">Uploaded KYC Government ID</div>
+        <a href="${u.kyc_url}" target="_blank" title="Open full image">
+          <img src="${u.kyc_url}" alt="KYC ID" style="width:100%;max-height:240px;object-fit:contain;border-radius:8px;border:1px solid var(--border);background:#f8fafc">
+        </a>`;
+    } else {
+      kycWrap.innerHTML = '<div style="font-size:12px;color:var(--text-muted)">No KYC document uploaded.</div>';
+    }
+  } else {
+    ownerSec.style.display = 'none';
+  }
+
+  document.getElementById('user-profile-modal').classList.add('open');
+}
+</script>
 </body></html>

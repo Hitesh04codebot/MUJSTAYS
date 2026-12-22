@@ -34,8 +34,8 @@ function csrf_field(): string {
 function verify_csrf(): bool {
     if (session_status() === PHP_SESSION_NONE) session_start();
     
-    // Check $_POST first (standard form)
-    $token = $_POST['csrf_token'] ?? '';
+    // Check $_POST first (standard form), then $_GET
+    $token = $_POST['csrf_token'] ?? $_GET['csrf_token'] ?? '';
     
     // Check JSON body if $_POST is empty
     if (!$token) {

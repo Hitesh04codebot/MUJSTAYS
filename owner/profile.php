@@ -63,24 +63,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $user = $stmt->fetch();
         }
     } elseif (isset($_POST['upload_kyc'])) {
-        $doc_type = sanitize($_POST['doc_type'] ?? 'Aadhaar Card');
-        if (empty($_FILES['kyc_file']['name'])) {
-            $error = 'Please select a document to upload.';
+        if ($user['is_kyc_verified'] || ($kyc && $kyc['status'] === 'pending')) {
+            $error = 'Your KYC document is already ' . ($user['is_kyc_verified'] ? 'verified' : 'under review') . ' and cannot be changed.';
         } else {
-            try {
-                $path = upload_file($_FILES['kyc_file'], 'kyc/' . $uid, true);
-                if ($path) {
-                    $pdo->prepare("INSERT INTO kyc_documents (owner_id, doc_type, file_path, status) VALUES (?, ?, ?, 'pending')")
-                        ->execute([$uid, $doc_type, $path]);
-                    $success = 'KYC document uploaded successfully and is now under review.';
-                    // Refresh KYC data
-                    $stmt = $pdo->prepare("SELECT * FROM kyc_documents WHERE owner_id = ? ORDER BY created_at DESC LIMIT 1");
-                    $stmt->execute([$uid]);
-                    $kyc = $stmt->fetch();
-                } else {
-                    $error = 'Failed to upload document.';
-                }
-            } catch (Exception $e) { $error = $e->getMessage(); }
+            $doc_type = sanitize($_POST['doc_type'] ?? 'Aadhaar Card');
+            if (empty($_FILES['kyc_file']['name'])) {
+                $error = 'Please select a document to upload.';
+            } else {
+                try {
+                    $path = upload_file($_FILES['kyc_file'], 'kyc/' . $uid, true);
+                    if ($path) {
+                        $pdo->prepare("INSERT INTO kyc_documents (owner_id, doc_type, file_path, status) VALUES (?, ?, ?, 'pending')")
+                            ->execute([$uid, $doc_type, $path]);
+                        $success = 'KYC document uploaded successfully and is now under review.';
+                        // Refresh KYC data
+                        $stmt = $pdo->prepare("SELECT * FROM kyc_documents WHERE owner_id = ? ORDER BY created_at DESC LIMIT 1");
+                        $stmt->execute([$uid]);
+                        $kyc = $stmt->fetch();
+                    } else {
+                        $error = 'Failed to upload document.';
+                    }
+                } catch (Exception $e) { $error = $e->getMessage(); }
+            }
         }
     } elseif (isset($_POST['change_password'])) {
         $current = $_POST['current_password'] ?? '';

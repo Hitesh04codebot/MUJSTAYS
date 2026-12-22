@@ -155,7 +155,15 @@ document.getElementById('booking-form')?.addEventListener('submit', function(e) 
     body: new FormData(this),
     headers: { 'X-Requested-With': 'XMLHttpRequest' }
   })
-  .then(r => r.json())
+  .then(async r => {
+    const text = await r.text();
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      console.error('Booking API non-JSON response:', text);
+      throw new Error('Server returned an invalid response.');
+    }
+  })
   .then(res => {
     btn.innerHTML = ogText;
     btn.disabled = false;

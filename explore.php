@@ -143,7 +143,7 @@ $base_paginate_url = '?' . http_build_query($get_without_page);
       <?php require_once 'components/filter-sidebar.php'; ?>
 
       <!-- Results -->
-      <div>
+      <div id="explore-results">
         <!-- Toolbar -->
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
           <div style="font-size:14px;color:var(--text-muted)">

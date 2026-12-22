@@ -173,5 +173,71 @@ $amenity_opts = [
   } else {
     initPriceRangeSliders();
   }
+
+  function initLiveFilters() {
+    const sidebar = document.querySelector('.filter-sidebar');
+    const form = sidebar?.querySelector('form');
+    const resultsEl = document.getElementById('explore-results');
+    if (!form || !resultsEl) return;
+
+    let debounceTimer = null;
+    let activeController = null;
+
+    function applyFiltersLive() {
+      const params = new URLSearchParams(new FormData(form)).toString();
+      const url = (form.getAttribute('action') || window.location.pathname) + '?' + params;
+
+      if (activeController) activeController.abort();
+      activeController = new AbortController();
+
+      resultsEl.style.opacity = '0.55';
+      resultsEl.style.transition = 'opacity 0.15s ease';
+
+      fetch(url, { signal: activeController.signal })
+        .then(r => r.text())
+        .then(html => {
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const newResults = doc.getElementById('explore-results');
+          if (newResults) {
+            resultsEl.innerHTML = newResults.innerHTML;
+            window.history.replaceState(null, '', '?' + params);
+          }
+          resultsEl.style.opacity = '1';
+        })
+        .catch(err => {
+          if (err.name !== 'AbortError') {
+            resultsEl.style.opacity = '1';
+          }
+        });
+    }
+
+    function scheduleLiveFilter(delay = 250) {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(applyFiltersLive, delay);
+    }
+
+    form.addEventListener('change', function(e) {
+      if (e.target.type !== 'text' && e.target.type !== 'range') {
+        applyFiltersLive();
+      }
+    });
+
+    form.addEventListener('input', function(e) {
+      if (e.target.type === 'text' || e.target.type === 'search' || e.target.type === 'range') {
+        scheduleLiveFilter(250);
+      }
+    });
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      applyFiltersLive();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLiveFilters);
+  } else {
+    initLiveFilters();
+  }
 })();
 </script>
