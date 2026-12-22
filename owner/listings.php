@@ -52,7 +52,7 @@ $counts->execute([$uid]); $counts=array_column($counts->fetchAll(),'cnt','status
     </div>
     <!-- Filter -->
     <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap">
-      <?php foreach(['all'=>'All','approved'=>'✅ Live','pending'=>'⏳ Pending','rejected'=>'❌ Rejected','inactive'=>'💤 Inactive'] as $k=>$v):
+      <?php foreach(['all'=>'All','approved'=>'Live','pending'=>'Pending','rejected'=>'Rejected','inactive'=>'Inactive'] as $k=>$v):
         $cnt=$k==='all'?array_sum($counts):($counts[$k]??0); ?>
         <a href="?status=<?= $k ?>" class="btn <?= $filter===$k?'btn-primary':'btn-secondary' ?> btn-sm"><?= $v ?> <?php if($cnt): ?>(<?= $cnt ?>)<?php endif; ?></a>
       <?php endforeach; ?>
