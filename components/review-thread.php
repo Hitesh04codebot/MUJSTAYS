@@ -77,7 +77,7 @@ if (!$is_user_logged): ?>
                 <?php if (!empty($rep['profile_photo'])): ?>
                   <img src="<?= get_asset_url($rep['profile_photo']) ?>" alt="Avatar" style="width:28px;height:28px;border-radius:50%;object-fit:cover">
                 <?php else: ?>
-                  <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;display:grid;place-items:center;font-weight:700;font-size:11px">
+                  <div style="width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:600;font-size:11px">
                     <?= $avatar_letter ?>
                   </div>
                 <?php endif; ?>

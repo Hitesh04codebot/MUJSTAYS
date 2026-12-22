@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></head>
 <body style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg)">
 <div style="max-width:440px;width:100%;padding:24px">
-  <a href="<?= BASE_URL ?>" style="display:block;text-align:center;font-size:22px;font-weight:800;color:var(--primary);font-family:var(--font-head);margin-bottom:24px">🏠 MUJ<span style="color:var(--accent)">STAYS</span></a>
+  <a href="<?= BASE_URL ?>" style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;font-weight:600;color:var(--primary);font-family:var(--font-head);margin-bottom:24px"><span style="width:32px;height:32px;background:var(--primary);color:#fff;border-radius:8px;display:grid;place-items:center;font-size:14px"><i class="fas fa-building"></i></span><span>MUJ<span style="color:var(--accent)">STAYS</span></span></a>
   <div class="card"><div class="card-body">
     <h2 style="margin-bottom:8px">Reset Password</h2>
     <p style="color:var(--text-muted);margin-bottom:24px">Enter the OTP from your email and set a new password.</p>

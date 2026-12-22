@@ -238,12 +238,12 @@ $selected_booking_id = (int)($_GET['booking_id'] ?? 0);
                                 <?php if (!empty($r['student_photo'])): ?>
                                     <img src="<?= get_asset_url($r['student_photo']) ?>" alt="Avatar" style="width:36px;height:36px;border-radius:50%;object-fit:cover">
                                 <?php else: ?>
-                                    <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;display:grid;place-items:center;font-weight:700">
+                                    <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:600">
                                         <?= strtoupper(substr($r['student_name'], 0, 1)) ?>
                                     </div>
                                 <?php endif; ?>
                                 <div>
-                                    <a href="<?= BASE_URL ?>/pg-detail.php?id=<?= $r['pg_id'] ?>" style="font-weight:700;font-size:16px;color:var(--primary)">
+                                    <a href="<?= BASE_URL ?>/pg-detail.php?id=<?= $r['pg_id'] ?>" style="font-weight:600;font-size:16px;color:var(--primary)">
                                         <?= htmlspecialchars($r['pg_title']) ?>
                                     </a>
                                     <div style="font-size:12px;color:var(--text-muted)">

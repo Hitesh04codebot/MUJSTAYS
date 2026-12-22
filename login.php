@@ -93,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <img src="<?= BASE_URL ?>/assets/img/Wavy_Tech-28_Single-10.jpg" alt="Auth" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.15; z-index: 0;">
     <div class="auth-left-content" style="position: relative; z-index: 1;">
 
-      <div style="font-size:60px;margin-bottom:20px">🏠</div>
+      <div style="width:64px;height:64px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;margin:0 auto 20px;font-size:26px;color:#fff"><i class="fas fa-building"></i></div>
       <h2>Welcome Back!</h2>
       <p>Log in to access your personalized PG recommendations, track bookings, and chat with owners.</p>
       <div style="margin-top:40px;display:flex;flex-direction:column;gap:14px">
@@ -107,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <!-- Right form panel -->
   <div class="auth-right">
     <div class="auth-box">
-      <a href="<?= BASE_URL ?>" style="font-size:22px;font-weight:800;color:var(--primary);font-family:var(--font-head);display:block;margin-bottom:32px">🏠 MUJ<span style="color:var(--accent)">STAYS</span></a>
+      <a href="<?= BASE_URL ?>" style="font-size:20px;font-weight:600;color:var(--primary);font-family:var(--font-head);display:inline-flex;align-items:center;gap:8px;margin-bottom:32px"><span style="width:32px;height:32px;background:var(--primary);color:#fff;border-radius:8px;display:grid;place-items:center;font-size:14px"><i class="fas fa-building"></i></span><span>MUJ<span style="color:var(--accent)">STAYS</span></span></a>
       <h1>Sign In</h1>
       <p class="auth-subtitle">New to MUJSTAYS? <a href="<?= BASE_URL ?>/signup.php">Create a free account →</a></p>
 

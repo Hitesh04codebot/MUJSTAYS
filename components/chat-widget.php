@@ -99,7 +99,7 @@ $last_msg_id = !empty($messages) ? end($messages)['id'] : 0;
     </div>
     <?php if (empty($conversations)): ?>
       <div style="padding:40px;text-align:center;color:var(--text-muted);font-size:14px">
-        <div style="font-size:40px;margin-bottom:12px">💬</div>
+        <div style="font-size:36px;color:var(--primary);margin-bottom:12px"><i class="fas fa-comments"></i></div>
         No conversations yet
       </div>
     <?php else: ?>
@@ -109,7 +109,7 @@ $last_msg_id = !empty($messages) ? end($messages)['id'] : 0;
          data-user-id="<?= $conv['partner_id'] ?>"
          data-user-name="<?= htmlspecialchars($conv['partner_name']) ?>"
          data-pg-id="<?= $conv['pg_id'] ?>">
-        <div class="chat-avatar" style="background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;font-size:14px;font-weight:700;overflow:hidden">
+        <div class="chat-avatar" style="background:var(--primary);color:#fff;font-size:14px;font-weight:600;overflow:hidden">
           <?php if (!empty($conv['profile_photo'])): ?>
             <img src="<?= get_asset_url($conv['profile_photo']) ?>" style="width:100%;height:100%;object-fit:cover">
           <?php else: ?>
@@ -122,7 +122,7 @@ $last_msg_id = !empty($messages) ? end($messages)['id'] : 0;
             <div style="font-size:11px;color:var(--text-light)"><?= time_ago($conv['last_message_time']) ?></div>
           </div>
           <?php if ($conv['pg_title']): ?>
-          <div style="font-size:11px;color:var(--accent);margin:1px 0">🏠 <?= htmlspecialchars(truncate($conv['pg_title'], 30)) ?></div>
+          <div style="font-size:11px;color:var(--accent);margin:1px 0"><i class="fas fa-building" style="margin-right:4px"></i><?= htmlspecialchars(truncate($conv['pg_title'], 30)) ?></div>
           <?php endif; ?>
           <div style="display:flex;justify-content:space-between;align-items:center">
             <div class="chat-item-preview"><?= htmlspecialchars(truncate($conv['last_msg'] ?? '', 35)) ?></div>
@@ -140,7 +140,7 @@ $last_msg_id = !empty($messages) ? end($messages)['id'] : 0;
   <div class="chat-window">
     <?php if ($active_partner_id && $active_conv): ?>
     <div class="chat-header">
-      <div class="chat-avatar" style="background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;font-size:14px;font-weight:700;width:40px;height:40px;overflow:hidden">
+      <div class="chat-avatar" style="background:var(--primary);color:#fff;font-size:14px;font-weight:600;width:40px;height:40px;overflow:hidden">
         <?php if (!empty($active_conv['profile_photo'])): ?>
           <img src="<?= get_asset_url($active_conv['profile_photo']) ?>" style="width:100%;height:100%;object-fit:cover">
         <?php else: ?>
@@ -150,7 +150,7 @@ $last_msg_id = !empty($messages) ? end($messages)['id'] : 0;
       <div>
         <div class="chat-header-name" style="font-weight:700;color:var(--primary)"><?= htmlspecialchars($active_conv['partner_name']) ?></div>
         <?php if ($active_conv['pg_title']): ?>
-          <div style="font-size:12px;color:var(--text-muted)">🏠 <?= htmlspecialchars($active_conv['pg_title']) ?></div>
+          <div style="font-size:12px;color:var(--text-muted)"><i class="fas fa-building" style="margin-right:4px"></i><?= htmlspecialchars($active_conv['pg_title']) ?></div>
         <?php endif; ?>
       </div>
     </div>
@@ -193,7 +193,7 @@ $last_msg_id = !empty($messages) ? end($messages)['id'] : 0;
 
     <?php else: ?>
     <div style="flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--text-muted)">
-      <div style="font-size:60px;margin-bottom:16px">💬</div>
+      <div style="font-size:48px;color:var(--primary);margin-bottom:16px"><i class="fas fa-comments"></i></div>
       <h3 style="color:var(--primary)">Select a conversation</h3>
       <p>Choose a conversation from the left to start chatting</p>
     </div>

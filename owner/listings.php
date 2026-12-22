@@ -69,17 +69,17 @@ $counts->execute([$uid]); $counts=array_column($counts->fetchAll(),'cnt','status
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
                 <h3 style="margin:0;font-size:16px"><?= htmlspecialchars($l['title']) ?></h3>
                 <?= status_badge($l['status']) ?>
-                <?php if ($l['is_featured']): ?><span class="badge badge-primary" style="font-size:11px">⭐ Featured</span><?php endif; ?>
+                <?php if ($l['is_featured']): ?><span class="badge badge-primary" style="font-size:11px"><i class="fas fa-star" style="font-size:10px;margin-right:3px"></i>Featured</span><?php endif; ?>
               </div>
               <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px"><i class="fas fa-map-marker-alt" style="color:var(--accent)"></i> <?= htmlspecialchars($l['area_name']) ?></div>
               <?php if ($l['rejection_reason']): ?><div class="alert alert-error" style="padding:8px 12px;font-size:12px;margin-bottom:8px"><i class="fas fa-exclamation-circle"></i> <?= htmlspecialchars($l['rejection_reason']) ?></div><?php endif; ?>
               <div style="display:flex;gap:16px;font-size:13px;flex-wrap:wrap">
                 <span><strong><?= format_currency($l['price_min']) ?></strong>/mo</span>
                 <span>🛏 <?= $l['total_beds'] ?> beds · <?= $l['avail_beds'] ?> free</span>
-                <span>📊 <?= $occ ?>% occupancy</span>
-                <span>📅 <?= $l['active_bookings'] ?> active bookings</span>
+                <span class="tabular-nums"><i class="fas fa-chart-pie" style="color:var(--text-muted);margin-right:4px"></i><?= $occ ?>% occupancy</span>
+                <span class="tabular-nums"><i class="fas fa-calendar-check" style="color:var(--text-muted);margin-right:4px"></i><?= $l['active_bookings'] ?> active bookings</span>
                 <span>👁 <?= number_format($l['view_count']) ?> views</span>
-                <span>⭐ <?= number_format((float)$l['avg_rating'],1) ?> (<?= $l['total_reviews'] ?> reviews)</span>
+                <span class="tabular-nums"><i class="fas fa-star" style="color:#d97706;margin-right:4px"></i><?= number_format((float)$l['avg_rating'],1) ?> (<?= $l['total_reviews'] ?> reviews)</span>
               </div>
             </div>
             <div style="flex-shrink:0;display:flex;flex-direction:column;gap:8px;align-items:flex-end">

@@ -40,7 +40,7 @@ $type_icons = [
 
   <?php if (empty($notifs)): ?>
     <div style="padding:48px 24px;text-align:center;color:var(--text-muted)">
-      <div style="width:60px;height:60px;background:var(--bg2);border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;font-size:24px">🔔</div>
+      <div style="width:60px;height:60px;background:var(--bg2);border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;font-size:22px;color:var(--primary)"><i class="fas fa-bell"></i></div>
       <div style="font-size:14px;font-weight:600;color:var(--primary)">All caught up!</div>
       <div style="font-size:12px;margin-top:4px">No new notifications at the moment.</div>
     </div>

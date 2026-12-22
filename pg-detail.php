@@ -218,7 +218,7 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
                 <span class="badge badge-success"><i class="fas fa-shield-alt"></i> KYC Verified Owner</span>
               <?php endif; ?>
               <?php if ($pg['is_featured']): ?>
-                <span class="badge badge-primary">⭐ Featured</span>
+                <span class="badge badge-primary"><i class="fas fa-star" style="font-size:10px"></i> Featured</span>
               <?php endif; ?>
             </div>
             <h1 style="font-size:1.7rem;margin-bottom:8px"><?= htmlspecialchars($pg['title']) ?></h1>
@@ -233,7 +233,7 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
             <?php endif; ?>
           </div>
           <div style="text-align:right">
-            <div style="font-size:2rem;font-weight:800;color:var(--primary)"><?= format_currency($pg['price_min']) ?></div>
+            <div class="tabular-nums" style="font-size:2rem;font-weight:600;color:var(--primary)"><?= format_currency($pg['price_min']) ?></div>
             <div style="font-size:13px;color:var(--text-muted)">onwards/month</div>
             <div style="display:flex;align-items:center;gap:6px;margin-top:8px;justify-content:flex-end">
               <?php $rating = (float)$pg['avg_rating']; $mode = 'display'; $size = 'normal'; require 'components/star-rating.php'; ?>
@@ -435,7 +435,7 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
                 <div style="padding:20px;background:var(--bg);border-radius:10px;border:1px solid var(--border)">
                   <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
                     <div style="display:flex;align-items:center;gap:10px">
-                      <div style="width:40px;height:40px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;overflow:hidden;flex-shrink:0">
+                      <div style="width:40px;height:40px;background:var(--primary);border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;overflow:hidden;flex-shrink:0">
                         <?php if (!empty($rev['student_photo'])): ?>
                           <img src="<?= get_asset_url($rev['student_photo']) ?>" style="width:100%;height:100%;object-fit:cover">
                         <?php else: ?>
@@ -478,7 +478,7 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
         <div class="card">
           <div class="card-body">
             <div style="text-align:center;margin-bottom:16px">
-              <div style="font-size:2rem;font-weight:800;color:var(--primary)"><?= format_currency($pg['price_min']) ?></div>
+              <div class="tabular-nums" style="font-size:2rem;font-weight:600;color:var(--primary)"><?= format_currency($pg['price_min']) ?></div>
               <div style="color:var(--text-muted);font-size:13px">per month onwards</div>
             </div>
             <?php if ($available_beds_all > 0): ?>
@@ -498,7 +498,7 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
             <!-- Save button -->
             <?php if (is_logged_in() && current_role() === 'student'): ?>
             <button class="btn btn-outline btn-w100 save-btn <?= $is_saved ? 'saved' : '' ?>" data-pg="<?= $pg_id ?>" style="margin-top:10px;color:<?= $is_saved ? 'var(--danger)' : 'var(--primary)' ?>">
-              <?= $is_saved ? '♥ Saved' : '♡ Save for Later' ?>
+              <?= $is_saved ? '<i class="fas fa-heart"></i> Saved' : '<i class="far fa-heart"></i> Save for Later' ?>
             </button>
             <?php endif; ?>
           </div>
@@ -509,7 +509,7 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
           <div class="card-body">
             <h4 style="margin-bottom:16px">Property Owner</h4>
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
-              <div style="width:50px;height:50px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:grid;place-items:center;color:#fff;font-size:20px;font-weight:700;flex-shrink:0">
+              <div style="width:50px;height:50px;background:var(--primary);border-radius:50%;display:grid;place-items:center;color:#fff;font-size:20px;font-weight:600;flex-shrink:0">
                 <?= strtoupper(mb_substr($pg['owner_name'],0,1)) ?>
               </div>
               <div>

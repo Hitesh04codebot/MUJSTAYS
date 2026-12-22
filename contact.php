@@ -113,15 +113,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     </style>
 </head>
-<body>
+<body class="has-editorial-hero">
 <?php require_once 'components/navbar.php'; ?>
 
-<header class="contact-hero">
+<header class="editorial-subhero" style="padding-bottom: 110px;">
     <div class="container">
-        <h1>Get in Touch</h1>
-        <p>Have questions about bookings, payments, or listing your property? Our support team is here to help you 24/7.</p>
+        <div class="hero-stage">
+            <div class="hero-bg-type" aria-hidden="true">
+                <span>WE ARE</span>
+                <span>HERE</span>
+            </div>
+            <div class="hero-fg-media">
+                <img src="<?= BASE_URL ?>/assets/images/contact-reception.jpg" alt="MUJSTAYS Support & Co-Living Reception">
+            </div>
+        </div>
+        <div class="editorial-subhero-bottom">
+            <div>
+                <h1>Get in Touch</h1>
+                <p>Have questions about bookings, payments, or listing your property? Our support team is here to help you 24/7.</p>
+            </div>
+        </div>
     </div>
 </header>
+<script>
+window.addEventListener('scroll', function() {
+  const nav = document.querySelector('.has-editorial-hero .navbar');
+  if (nav) nav.classList.toggle('scrolled', window.scrollY > 24);
+}, { passive: true });
+</script>
 
 <main style="padding-bottom: 80px; background: var(--bg);">
     <div class="container">

@@ -68,7 +68,7 @@ $bk->execute($params); $bookings=$bk->fetchAll();
           <div class="card-body" style="display:flex;gap:20px;flex-wrap:wrap">
             <div style="flex:1;min-width:200px">
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-                <div style="width:40px;height:40px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex-shrink:0">
+                <div style="width:40px;height:40px;background:var(--primary);border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;flex-shrink:0">
                   <?= strtoupper(mb_substr($b['student_name'],0,1)) ?>
                 </div>
                 <div>
@@ -80,7 +80,7 @@ $bk->execute($params); $bookings=$bk->fetchAll();
               <div style="font-size:13px;color:var(--text-muted)"><i class="fas fa-calendar" style="color:var(--accent)"></i> Move-in: <strong><?= date('d M Y',strtotime($b['move_in_date'])) ?></strong> · <?= $b['duration_months'] ?> month<?=$b['duration_months']>1?'s':''?></div>
             </div>
             <div style="text-align:right;flex-shrink:0">
-              <div style="font-size:22px;font-weight:800;color:var(--primary)"><?= format_currency($b['total_amount']) ?></div>
+              <div class="tabular-nums" style="font-size:20px;font-weight:600;color:var(--primary)"><?= format_currency($b['total_amount']) ?></div>
               <?php if ($b['advance_paid']>0): ?><div style="font-size:12px;color:var(--success)">Paid online: <?= format_currency($b['advance_paid']) ?></div><?php endif; ?>
               <div style="margin-top:8px"><?= status_badge($b['status']) ?></div>
               <?php if ($b['rejection_reason']): ?><div style="font-size:11px;color:var(--danger);margin-top:4px"><?= htmlspecialchars(truncate($b['rejection_reason'],40)) ?></div><?php endif; ?>

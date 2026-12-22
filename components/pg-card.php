@@ -58,7 +58,7 @@ $half_star  = ($rating - $full_stars) >= 0.5;
             data-pg="<?= $pg['id'] ?>"
             title="<?= $is_saved ? 'Remove from saved' : 'Save this PG' ?>"
             aria-label="Save PG" style="box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
-      <?= $is_saved ? '♥' : '♡' ?>
+      <?= $is_saved ? '<i class="fas fa-heart"></i>' : '<i class="far fa-heart"></i>' ?>
     </button>
     <?php endif; ?>
 
@@ -66,7 +66,7 @@ $half_star  = ($rating - $full_stars) >= 0.5;
     <div class="pg-card-badge-row" style="position:absolute; bottom:12px; left:12px; display:flex; gap:6px; flex-wrap:wrap; z-index:2;">
       <?= gender_badge($pg['gender_preference'] ?? 'any') ?>
       <?php if (!empty($pg['is_featured'])): ?>
-        <span class="badge" style="background: linear-gradient(135deg, #FFD700, #F39C12); color:#000; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">⭐ Featured</span>
+        <span class="badge" style="background:var(--accent); color:#fff; box-shadow:var(--shadow-sm);"><i class="fas fa-star" style="font-size:10px;margin-right:3px"></i>Featured</span>
       <?php endif; ?>
     </div>
     <!-- Simple gradient overlay for readability -->
@@ -118,7 +118,7 @@ $half_star  = ($rating - $full_stars) >= 0.5;
   <div class="pg-card-footer" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; padding:16px 20px; background:#fbfcfe; border-top:1px solid #edf2f7; gap:12px;">
     <div style="flex-shrink:0;">
       <div style="font-size:12px; color:var(--text-muted); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:2px;">Starts at</div>
-      <div class="pg-card-price" style="font-size:18px; color:var(--primary); font-weight:800; line-height:1;">
+      <div class="pg-card-price tabular-nums" style="font-size:18px; color:var(--primary); font-weight:600; line-height:1;">
         <?= format_currency($pg['price_min']) ?>
         <span style="font-size:12px; font-weight:500; color:var(--text-light);">/mo</span>
       </div>

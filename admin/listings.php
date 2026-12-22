@@ -70,7 +70,7 @@ $counts=$pdo->query("SELECT status,COUNT(*) cnt FROM pg_listings WHERE is_delete
     </div>
     <!-- Status Tabs -->
     <div style="display:flex;gap:4px;margin-bottom:24px;flex-wrap:wrap">
-      <?php foreach(['pending'=>'⏳ Pending','approved'=>'✅ Approved','rejected'=>'❌ Rejected','all'=>'📋 All'] as $k=>$v):
+      <?php foreach(['pending'=>'Pending','approved'=>'Approved','rejected'=>'Rejected','all'=>'All'] as $k=>$v):
         $cnt = $k==='all' ? array_sum($counts) : ($counts[$k]??0); ?>
         <a href="?status=<?= $k ?>" class="btn <?= $status_filter===$k?'btn-primary':'btn-secondary' ?> btn-sm">
           <?= $v ?> <?php if($cnt): ?><span class="badge <?= $status_filter===$k?'badge-primary':'badge-secondary' ?>" style="margin-left:4px"><?= $cnt ?></span><?php endif; ?>
@@ -89,7 +89,7 @@ $counts=$pdo->query("SELECT status,COUNT(*) cnt FROM pg_listings WHERE is_delete
               <td><input type="checkbox" class="row-check" value="<?= $l['id'] ?>"></td>
               <td>
                 <a href="<?= BASE_URL ?>/pg-detail.php?id=<?= $l['id'] ?>" target="_blank" style="font-weight:700;color:var(--primary)"><?= htmlspecialchars(truncate($l['title'],35)) ?></a>
-                <?php if ($l['is_featured']): ?><span class="badge badge-primary" style="font-size:10px;margin-left:4px">⭐</span><?php endif; ?>
+                <?php if ($l['is_featured']): ?><span class="badge badge-primary" style="font-size:10px;margin-left:4px"><i class="fas fa-star" style="font-size:9px"></i></span><?php endif; ?>
               </td>
               <td>
                 <div style="font-size:13px"><?= htmlspecialchars($l['owner_name']) ?></div>

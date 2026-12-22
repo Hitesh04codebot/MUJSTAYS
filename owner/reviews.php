@@ -98,7 +98,7 @@ $reviews = $stmt->fetchAll();
                             <?php if (!empty($r['student_photo'])): ?>
                                 <img src="<?= get_asset_url($r['student_photo']) ?>" alt="Avatar" style="width:40px;height:40px;border-radius:50%;object-fit:cover">
                             <?php else: ?>
-                                <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;display:grid;place-items:center;font-weight:700">
+                                <div style="width:40px;height:40px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:600">
                                     <?= strtoupper(substr($r['student_name'], 0, 1)) ?>
                                 </div>
                             <?php endif; ?>

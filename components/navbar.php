@@ -24,7 +24,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
   <div class="container">
     <div class="navbar-inner">
       <a href="<?= BASE_URL ?>" class="navbar-brand">
-        <div class="brand-icon">🏠</div>
+        <div class="brand-icon"><i class="fas fa-building"></i></div>
         MUJ<span>STAYS</span>
       </a>
 
@@ -64,21 +64,21 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
           <!-- Profile Dropdown -->
           <div style="position:relative">
-            <button id="profile-btn" class="btn btn-ghost" style="display:flex;align-items:center;gap:8px;padding:8px 12px">
+            <button id="profile-btn" class="btn btn-ghost profile-btn">
               <?php if ($user_photo): ?>
-                <img src="<?= get_asset_url($user_photo) ?>" alt="Profile" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0">
+                <img src="<?= get_asset_url($user_photo) ?>" alt="Profile" class="profile-avatar">
               <?php else: ?>
-                <div style="width:32px;height:32px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0">
+                <div class="profile-avatar-fallback">
                   <?= strtoupper(mb_substr($user_name, 0, 1)) ?>
                 </div>
               <?php endif; ?>
-              <span style="font-size:14px;font-weight:600;color:var(--primary)"><?= htmlspecialchars(explode(' ', $user_name)[0]) ?></span>
+              <span class="profile-name"><?= htmlspecialchars(explode(' ', $user_name)[0]) ?></span>
               <i class="fas fa-chevron-down" style="font-size:11px;color:var(--text-muted)"></i>
             </button>
-            <div id="profile-menu" style="display:none;position:absolute;right:0;top:calc(100% + 8px);background:#fff;border-radius:var(--radius-lg);border:1px solid var(--border);box-shadow:var(--shadow-lg);min-width:200px;z-index:500;overflow:hidden">
-              <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
-                <div style="font-weight:700;font-size:14px;color:var(--primary)"><?= htmlspecialchars($user_name) ?></div>
-                <div style="font-size:12px;color:var(--text-muted);margin-top:2px"><?= ucfirst($role) ?> Account</div>
+            <div id="profile-menu" class="profile-menu">
+              <div class="profile-menu-header">
+                <div class="profile-menu-name"><?= htmlspecialchars($user_name) ?></div>
+                <div class="profile-menu-role"><?= ucfirst($role) ?> Account</div>
               </div>
               <?php
               $dash = match($role) {
@@ -94,14 +94,14 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 default   => '',
               };
               ?>
-              <a href="<?= $dash ?>" style="display:flex;align-items:center;gap:10px;padding:11px 16px;font-size:14px;color:var(--text);transition:background .2s" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''"><i class="fas fa-tachometer-alt" style="width:16px;color:var(--accent)"></i> Dashboard</a>
-              <?php if ($profile): ?><a href="<?= $profile ?>" style="display:flex;align-items:center;gap:10px;padding:11px 16px;font-size:14px;color:var(--text);transition:background .2s" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''"><i class="fas fa-user" style="width:16px;color:var(--accent)"></i> My Profile</a><?php endif; ?>
+              <a href="<?= $dash ?>" class="profile-menu-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+              <?php if ($profile): ?><a href="<?= $profile ?>" class="profile-menu-item"><i class="fas fa-user"></i> My Profile</a><?php endif; ?>
               <?php if ($role === 'student'): ?>
-                <a href="<?= BASE_URL ?>/user/notifications.php" style="display:flex;align-items:center;gap:10px;padding:11px 16px;font-size:14px;color:var(--text);transition:background .2s" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''"><i class="fas fa-bell" style="width:16px;color:var(--accent)"></i> Notifications <?php if ($unread_count > 0): ?><span class="badge badge-danger" style="font-size:11px;padding:2px 6px"><?= $unread_count ?></span><?php endif; ?></a>
-                <a href="<?= BASE_URL ?>/user/payments.php" style="display:flex;align-items:center;gap:10px;padding:11px 16px;font-size:14px;color:var(--text);transition:background .2s" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''"><i class="fas fa-receipt" style="width:16px;color:var(--accent)"></i> Payments</a>
+                <a href="<?= BASE_URL ?>/user/notifications.php" class="profile-menu-item"><i class="fas fa-bell"></i> Notifications <?php if ($unread_count > 0): ?><span class="badge badge-danger" style="font-size:11px;padding:2px 6px;margin-left:auto"><?= $unread_count ?></span><?php endif; ?></a>
+                <a href="<?= BASE_URL ?>/user/payments.php" class="profile-menu-item"><i class="fas fa-receipt"></i> Payments</a>
               <?php endif; ?>
               <div style="border-top:1px solid var(--border)">
-                <a href="<?= BASE_URL ?>/logout.php" style="display:flex;align-items:center;gap:10px;padding:11px 16px;font-size:14px;color:var(--danger);transition:background .2s" onmouseover="this.style.background='#fff5f5'" onmouseout="this.style.background=''"><i class="fas fa-sign-out-alt" style="width:16px"></i> Logout</a>
+                <a href="<?= BASE_URL ?>/logout.php" class="profile-menu-item danger"><i class="fas fa-sign-out-alt"></i> Logout</a>
               </div>
             </div>
           </div>
@@ -122,25 +122,25 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
 <!-- Mobile Nav Drawer -->
 <div class="mobile-nav" id="mobile-nav">
-  <a href="<?= BASE_URL ?>/index.php"   class="nav-link">🏠 Home</a>
-  <a href="<?= BASE_URL ?>/explore.php" class="nav-link">🔍 Explore PGs</a>
-  <a href="<?= BASE_URL ?>/about.php"   class="nav-link">ℹ️ About</a>
-  <a href="<?= BASE_URL ?>/contact.php" class="nav-link">✉️ Contact</a>
+  <a href="<?= BASE_URL ?>/index.php"   class="nav-link"><i class="fas fa-home" style="width:18px;margin-right:8px"></i> Home</a>
+  <a href="<?= BASE_URL ?>/explore.php" class="nav-link"><i class="fas fa-search" style="width:18px;margin-right:8px"></i> Explore PGs</a>
+  <a href="<?= BASE_URL ?>/about.php"   class="nav-link"><i class="fas fa-info-circle" style="width:18px;margin-right:8px"></i> About</a>
+  <a href="<?= BASE_URL ?>/contact.php" class="nav-link"><i class="fas fa-envelope" style="width:18px;margin-right:8px"></i> Contact</a>
   <?php if ($is_logged): ?>
     <hr style="border:none;border-top:1px solid var(--border);margin:8px 0">
     <?php if ($role === 'student'): ?>
-      <a href="<?= BASE_URL ?>/user/dashboard.php"  class="nav-link">📊 Dashboard</a>
-      <a href="<?= BASE_URL ?>/user/bookings.php"   class="nav-link">📋 My Bookings</a>
-      <a href="<?= BASE_URL ?>/user/saved.php"      class="nav-link">❤️ Saved PGs</a>
-      <a href="<?= BASE_URL ?>/user/notifications.php" class="nav-link">🔔 Notifications</a>
+      <a href="<?= BASE_URL ?>/user/dashboard.php"  class="nav-link"><i class="fas fa-tachometer-alt" style="width:18px;margin-right:8px"></i> Dashboard</a>
+      <a href="<?= BASE_URL ?>/user/bookings.php"   class="nav-link"><i class="fas fa-calendar-check" style="width:18px;margin-right:8px"></i> My Bookings</a>
+      <a href="<?= BASE_URL ?>/user/saved.php"      class="nav-link"><i class="fas fa-heart" style="width:18px;margin-right:8px"></i> Saved PGs</a>
+      <a href="<?= BASE_URL ?>/user/notifications.php" class="nav-link"><i class="fas fa-bell" style="width:18px;margin-right:8px"></i> Notifications</a>
     <?php elseif ($role === 'owner'): ?>
-      <a href="<?= BASE_URL ?>/owner/dashboard.php" class="nav-link">📊 Dashboard</a>
-      <a href="<?= BASE_URL ?>/owner/listings.php"  class="nav-link">🏘️ My Listings</a>
-      <a href="<?= BASE_URL ?>/owner/bookings.php"  class="nav-link">📋 Bookings</a>
+      <a href="<?= BASE_URL ?>/owner/dashboard.php" class="nav-link"><i class="fas fa-tachometer-alt" style="width:18px;margin-right:8px"></i> Dashboard</a>
+      <a href="<?= BASE_URL ?>/owner/listings.php"  class="nav-link"><i class="fas fa-building" style="width:18px;margin-right:8px"></i> My Listings</a>
+      <a href="<?= BASE_URL ?>/owner/bookings.php"  class="nav-link"><i class="fas fa-calendar-check" style="width:18px;margin-right:8px"></i> Bookings</a>
     <?php elseif ($role === 'admin'): ?>
-      <a href="<?= BASE_URL ?>/admin/dashboard.php" class="nav-link">⚙️ Admin Panel</a>
+      <a href="<?= BASE_URL ?>/admin/dashboard.php" class="nav-link"><i class="fas fa-shield-alt" style="width:18px;margin-right:8px"></i> Admin Panel</a>
     <?php endif; ?>
-    <a href="<?= BASE_URL ?>/logout.php" class="nav-link" style="color:var(--danger)">🚪 Logout</a>
+    <a href="<?= BASE_URL ?>/logout.php" class="nav-link" style="color:var(--danger)"><i class="fas fa-sign-out-alt" style="width:18px;margin-right:8px"></i> Logout</a>
   <?php else: ?>
     <hr style="border:none;border-top:1px solid var(--border);margin:8px 0">
     <a href="<?= BASE_URL ?>/login.php"  class="btn btn-outline btn-w100 mb-8">Log In</a>

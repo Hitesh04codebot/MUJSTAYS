@@ -12,7 +12,7 @@ $csrf = csrf_token();
 <div class="modal-overlay" id="booking-modal">
   <div class="modal" style="max-width:540px">
     <button class="modal-close" onclick="closeModal('booking-modal')">&times;</button>
-    <h2 class="modal-title">🏠 Book This PG</h2>
+    <h2 class="modal-title"><i class="fas fa-building" style="color:var(--primary);margin-right:8px"></i>Book This PG</h2>
     <div style="background:var(--bg2);border-radius:10px;padding:14px;margin-bottom:20px">
       <div style="font-weight:700;color:var(--primary)"><?= htmlspecialchars($pg['title']) ?></div>
       <div style="font-size:13px;color:var(--text-muted)"><i class="fas fa-map-marker-alt" style="color:var(--accent)"></i> <?= htmlspecialchars($pg['area_name']) ?></div>
@@ -72,7 +72,7 @@ $csrf = csrf_token();
       </div>
 
       <!-- Price Calculator -->
-      <div style="background:linear-gradient(135deg,#EBF5FB,#F0F9FF);border-radius:10px;padding:16px;margin-bottom:20px;display:none" id="price-calc">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:20px;display:none" id="price-calc">
         <div style="font-size:13px;color:var(--text-muted);margin-bottom:6px" id="price-breakdown"></div>
         <div style="display:flex;justify-content:space-between;align-items:center">
           <strong style="color:var(--primary)">Total at move-in</strong>

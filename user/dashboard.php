@@ -42,27 +42,27 @@ $page_title = 'My Dashboard';
     <?php if ($msg = flash_get('success')): ?><div class="alert alert-success" data-dismiss="4000"><i class="fas fa-check-circle"></i> <?= htmlspecialchars($msg) ?></div><?php endif; ?>
 
     <div style="margin-bottom:28px">
-      <h2 style="margin-bottom:4px">Welcome back, <?= htmlspecialchars(explode(' ', $_SESSION['name'])[0]) ?>! 👋</h2>
-      <p style="color:var(--text-muted)">Here's what's happening with your PG search.</p>
+      <h2 style="margin-bottom:4px">Student Dashboard</h2>
+      <p style="color:var(--text-muted)">Overview of your PG bookings, saved listings, and reviews.</p>
     </div>
 
     <!-- Stats -->
     <div class="admin-grid" style="margin-bottom:32px">
       <div class="stat-card">
         <div class="stat-icon blue"><i class="fas fa-heart"></i></div>
-        <div><div class="stat-num"><?= $stats['saved_count'] ?></div><div class="stat-label">Saved PGs</div></div>
+        <div><div class="stat-num tabular-nums"><?= $stats['saved_count'] ?></div><div class="stat-label">Saved PGs</div></div>
       </div>
       <div class="stat-card">
         <div class="stat-icon green"><i class="fas fa-calendar-check"></i></div>
-        <div><div class="stat-num"><?= $stats['total_bookings'] ?></div><div class="stat-label">Total Bookings</div></div>
+        <div><div class="stat-num tabular-nums"><?= $stats['total_bookings'] ?></div><div class="stat-label">Total Bookings</div></div>
       </div>
       <div class="stat-card">
         <div class="stat-icon navy"><i class="fas fa-home"></i></div>
-        <div><div class="stat-num"><?= $stats['active_bookings'] ?></div><div class="stat-label">Active Stays</div></div>
+        <div><div class="stat-num tabular-nums"><?= $stats['active_bookings'] ?></div><div class="stat-label">Active Stays</div></div>
       </div>
       <div class="stat-card">
         <div class="stat-icon orange"><i class="fas fa-star"></i></div>
-        <div><div class="stat-num"><?= $stats['reviews_given'] ?></div><div class="stat-label">Reviews Given</div></div>
+        <div><div class="stat-num tabular-nums"><?= $stats['reviews_given'] ?></div><div class="stat-label">Reviews Given</div></div>
       </div>
     </div>
 

@@ -324,3 +324,49 @@
   };
 
 })();
+
+// ---- Global Scroll Parallax & Reveal (index, explore, about, contact) ----
+(function() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  window.addEventListener('scroll', function() {
+    const y = window.scrollY;
+    const bgType = document.querySelector('.hero-bg-type');
+    const fgMedia = document.querySelector('.hero-fg-media');
+    if (y < 700) {
+      if (bgType) {
+        bgType.style.transform = `translateY(${y * 0.18}px)`;
+        bgType.style.opacity = Math.max(0.08, 1 - y / 520);
+      }
+      if (fgMedia) {
+        fgMedia.style.transform = `translateY(${y * -0.06}px) scale(${1 + y * 0.00012})`;
+      }
+    }
+  }, { passive: true });
+
+  const targets = document.querySelectorAll(
+    '.section-title, .location-card, .pg-card, .step, .testimonial-card, .cta-banner, .about-grid > div, .value-card, .contact-info, .contact-form, .filter-sidebar'
+  );
+  if (!targets.length || !('IntersectionObserver' in window)) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+      } else {
+        entry.target.classList.remove('is-visible');
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+  targets.forEach((el, i) => {
+    el.classList.add('scroll-reveal');
+    if (el.matches('.filter-sidebar, .contact-info, .about-grid > div:first-child')) {
+      el.classList.add('reveal-left');
+    } else if (el.matches('.pg-card, .contact-form, .about-grid > div:last-child')) {
+      el.classList.add('reveal-right');
+    }
+    el.style.transitionDelay = `${(i % 4) * 65}ms`;
+    observer.observe(el);
+  });
+})();

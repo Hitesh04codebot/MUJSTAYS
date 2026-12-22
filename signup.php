@@ -107,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <img src="<?= BASE_URL ?>/assets/img/Wavy_Tech-28_Single-10.jpg" alt="Auth" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.15; z-index: 0;">
     <div class="auth-left-content" style="position: relative; z-index: 1;">
 
-      <div style="font-size:60px;margin-bottom:20px">🎓</div>
+      <div style="width:64px;height:64px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;margin:0 auto 20px;font-size:26px;color:#fff"><i class="fas fa-graduation-cap"></i></div>
       <h2>Join MUJSTAYS</h2>
       <p>Create your free account and start discovering verified PGs near Manipal University Jaipur today.</p>
       <div style="margin-top:40px;display:flex;flex-direction:column;gap:16px">
@@ -133,7 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <div class="auth-right" style="overflow-y:auto">
     <div class="auth-box">
-      <a href="<?= BASE_URL ?>" style="font-size:22px;font-weight:800;color:var(--primary);font-family:var(--font-head);display:block;margin-bottom:28px">🏠 MUJ<span style="color:var(--accent)">STAYS</span></a>
+      <a href="<?= BASE_URL ?>" style="font-size:20px;font-weight:600;color:var(--primary);font-family:var(--font-head);display:inline-flex;align-items:center;gap:8px;margin-bottom:28px"><span style="width:32px;height:32px;background:var(--primary);color:#fff;border-radius:8px;display:grid;place-items:center;font-size:14px"><i class="fas fa-building"></i></span><span>MUJ<span style="color:var(--accent)">STAYS</span></span></a>
       <h1>Create Your Account</h1>
       <p class="auth-subtitle">Already have an account? <a href="<?= BASE_URL ?>/login.php">Sign in →</a></p>
 
@@ -145,7 +145,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <p style="font-size:14px;font-weight:600;color:var(--primary);margin-bottom:12px">I am a:</p>
       <div class="role-selection" style="margin-bottom:24px;display:flex;gap:12px">
         <div class="role-card <?= ($_POST['role'] ?? 'student') === 'student' ? 'selected' : '' ?>" data-role="student" style="flex:1;cursor:pointer;padding:16px;border:2px solid var(--border);border-radius:12px;text-align:center;transition:all 0.2s">
-          <div class="role-icon" style="font-size:32px;margin-bottom:8px">🎓</div>
+          <div class="role-icon" style="font-size:24px;margin-bottom:8px;color:var(--primary)"><i class="fas fa-graduation-cap"></i></div>
           <h3 style="font-size:16px;margin:0">Student</h3>
           <p style="font-size:12px;color:var(--text-muted);margin:4px 0 0">Looking for a PG</p>
         </div>

@@ -103,7 +103,7 @@ $top_pgs = $pdo->query("
           <?php if (empty($top_pgs)): ?><p style="color:var(--text-muted)">No bookings this month yet.</p>
           <?php else: foreach($top_pgs as $i=>$pg): ?>
           <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
-            <div style="width:28px;height:28px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;flex-shrink:0"><?= $i+1 ?></div>
+            <div class="tabular-nums" style="width:28px;height:28px;background:var(--primary);border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:12px;flex-shrink:0"><?= $i+1 ?></div>
             <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px;color:var(--primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><?= htmlspecialchars($pg['title']) ?></div>
             <div style="font-size:11px;color:var(--text-muted)"><?= htmlspecialchars($pg['area_name']) ?></div></div>
             <span class="badge badge-success"><?= $pg['bookings'] ?> bk</span>

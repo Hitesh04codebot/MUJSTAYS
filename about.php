@@ -76,15 +76,34 @@ require_once 'includes/db.php';
         }
     </style>
 </head>
-<body>
+<body class="has-editorial-hero">
 <?php require_once 'components/navbar.php'; ?>
 
-<header class="about-hero">
+<header class="editorial-subhero">
     <div class="container">
-        <h1>Redefining Student Housing</h1>
-        <p>MUJSTAYS is built exclusively for students of Manipal University Jaipur to safely discover, compare, and book premium PGs.</p>
+        <div class="hero-stage">
+            <div class="hero-bg-type" aria-hidden="true">
+                <span>LIVING</span>
+                <span>BETTER</span>
+            </div>
+            <div class="hero-fg-media">
+                <img src="<?= BASE_URL ?>/assets/images/hero-living.jpg" alt="MUJSTAYS Student Co-Living Lounge">
+            </div>
+        </div>
+        <div class="editorial-subhero-bottom">
+            <div>
+                <h1>Redefining Student Housing</h1>
+                <p>MUJSTAYS is built exclusively for students of Manipal University Jaipur to safely discover, compare, and book premium PGs.</p>
+            </div>
+        </div>
     </div>
 </header>
+<script>
+window.addEventListener('scroll', function() {
+  const nav = document.querySelector('.has-editorial-hero .navbar');
+  if (nav) nav.classList.toggle('scrolled', window.scrollY > 24);
+}, { passive: true });
+</script>
 
 <main>
     <section class="section">

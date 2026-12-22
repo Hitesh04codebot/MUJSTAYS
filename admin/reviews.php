@@ -154,13 +154,13 @@ foreach ($reviews as $rev) {
                         <!-- Reviewer Info (Student) -->
                         <div>
                             <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">
-                                🎓 Reviewer (Student)
+                                <i class="fas fa-graduation-cap" style="margin-right:6px"></i>Reviewer (Student)
                             </div>
                             <div style="display:flex;align-items:center;gap:10px">
                                 <?php if (!empty($r['student_photo'])): ?>
                                     <img src="<?= get_asset_url($r['student_photo']) ?>" alt="Student" style="width:36px;height:36px;border-radius:50%;object-fit:cover">
                                 <?php else: ?>
-                                    <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;display:grid;place-items:center;font-weight:700">
+                                    <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:600">
                                         <?= strtoupper(substr($r['student_name'], 0, 1)) ?>
                                     </div>
                                 <?php endif; ?>
@@ -184,7 +184,7 @@ foreach ($reviews as $rev) {
                         <!-- Target Info (PG & Owner) -->
                         <div>
                             <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">
-                                🏘️ Reviewed Property & Owner
+                                <i class="fas fa-building" style="margin-right:6px"></i>Reviewed Property & Owner
                             </div>
                             <div>
                                 <a href="<?= BASE_URL ?>/pg-detail.php?id=<?= $r['pg_id'] ?>" target="_blank" style="font-weight:700;font-size:14px;color:var(--primary)">

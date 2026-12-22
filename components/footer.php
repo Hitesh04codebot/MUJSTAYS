@@ -4,7 +4,7 @@ require_once __DIR__ . '/../config/config.php';
 ?>
 <footer class="footer">
   <!-- Floating Compare Bar (for Students) -->
-  <div id="compare-bar" class="compare-bar" style="display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;padding:12px 24px;border-radius:999px;box-shadow:var(--shadow-lg);align-items:center;gap:16px;animation:slideUp .3s;">
+  <div id="compare-bar" class="compare-bar" style="display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:var(--primary);color:#fff;padding:12px 24px;border-radius:999px;box-shadow:var(--shadow-lg);align-items:center;gap:16px;animation:slideUp .3s;">
     <div style="font-weight:700;font-size:14px;"><span id="compare-count">0</span> PGs Added to Compare</div>
     <div style="width:1px;height:24px;background:rgba(255,255,255,.2);"></div>
     <a href="#" id="compare-link" class="btn btn-sm btn-accent" style="border:none;background:#fff;color:var(--primary)!important;">Compare Now &rarr;</a>
@@ -15,7 +15,7 @@ require_once __DIR__ . '/../config/config.php';
     <div class="footer-grid">
       <!-- Brand -->
       <div class="footer-brand">
-        <h3>🏠 MUJSTAYS</h3>
+        <h3><i class="fas fa-building" style="margin-right:8px;font-size:16px"></i>MUJSTAYS</h3>
         <p>The only PG discovery & booking platform built exclusively for Manipal University Jaipur students. Find, compare, and book verified PGs — all in one place.</p>
         <div class="footer-social">
           <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
@@ -72,7 +72,7 @@ require_once __DIR__ . '/../config/config.php';
   <div class="container">
     <div class="footer-bottom">
       <span>© <?= date('Y') ?> MUJSTAYS. All rights reserved.</span>
-      <span style="color:rgba(255,255,255,.4)">Built with ❤️ for MUJ Students, Jaipur</span>
+      <span style="color:rgba(255,255,255,.55)">Built for MUJ Students, Jaipur</span>
       <div style="display:flex;gap:16px">
         <a href="<?= BASE_URL ?>/terms.php">Terms</a>
         <a href="<?= BASE_URL ?>/privacy.php">Privacy</a>

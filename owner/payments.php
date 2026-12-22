@@ -48,7 +48,7 @@ foreach ($payments as $p) {
             <h2 style="margin:0">Payments Received</h2>
             <div class="card" style="padding:10px 20px; background:var(--bg2); border-left:4px solid var(--success)">
                 <div style="font-size:12px; color:var(--text-muted); font-weight:600">Total Revenue</div>
-                <div style="font-size:18px; font-weight:800; color:var(--primary)"><?= format_currency($total_earnings) ?></div>
+                <div class="tabular-nums" style="font-size:18px; font-weight:600; color:var(--primary)"><?= format_currency($total_earnings) ?></div>
             </div>
         </div>
 

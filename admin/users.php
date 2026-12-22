@@ -73,11 +73,11 @@ $users->execute($params); $users=$users->fetchAll();
     </div>
     <!-- Role tabs -->
     <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap">
-      <?php foreach(['all'=>'👥 All','student'=>'🎓 Students','owner'=>'🏘️ Owners','admin'=>'⚙️ Admins'] as $k=>$v): ?>
+      <?php foreach(['all'=>'All','student'=>'Students','owner'=>'Owners','admin'=>'Admins'] as $k=>$v): ?>
         <a href="?role=<?= $k ?>&q=<?= urlencode($q) ?>" class="btn <?= $role_filter===$k?'btn-primary':'btn-secondary' ?> btn-sm"><?= $v ?></a>
       <?php endforeach; ?>
       <a href="?filter=kyc_pending" class="btn <?= $filter==='kyc_pending'?'btn-warning':'btn-secondary' ?> btn-sm">⏳ KYC Pending</a>
-      <a href="?filter=blocked"     class="btn <?= $filter==='blocked'?'btn-danger':'btn-secondary' ?> btn-sm">🚫 Blocked</a>
+      <a href="?filter=blocked"     class="btn <?= $filter==='blocked'?'btn-danger':'btn-secondary' ?> btn-sm"><i class="fas fa-ban" style="margin-right:4px"></i>Blocked</a>
     </div>
     <div class="table-wrap">
       <table>
@@ -111,7 +111,7 @@ $users->execute($params); $users=$users->fetchAll();
           <tr>
             <td>
               <div style="display:flex;align-items:center;gap:10px;cursor:pointer" data-user="<?= $u_payload ?>" onclick="openUserProfileModal(this)" title="Click to view profile details">
-                <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0"><?= strtoupper(mb_substr($u['name'],0,1)) ?></div>
+                <div style="width:36px;height:36px;background:var(--primary);border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;flex-shrink:0"><?= strtoupper(mb_substr($u['name'],0,1)) ?></div>
                 <div>
                   <div style="font-weight:600;font-size:14px;color:var(--primary)"><?= htmlspecialchars($u['name']) ?></div>
                   <div style="font-size:12px;color:var(--text-muted)"><?= htmlspecialchars($u['email']) ?></div>
@@ -161,7 +161,7 @@ $users->execute($params); $users=$users->fetchAll();
               <form method="POST" style="display:inline">
                 <?= csrf_field() ?><input type="hidden" name="user_id" value="<?= $u['id'] ?>">
                 <?php if ($u['is_active']): ?>
-                  <button name="action" value="block" class="btn btn-danger btn-sm" onclick="return confirm('Block this user?')" title="Block user">🚫</button>
+                  <button name="action" value="block" class="btn btn-danger btn-sm" onclick="return confirm('Block this user?')" title="Block user"><i class="fas fa-ban"></i></button>
                 <?php else: ?>
                   <button name="action" value="unblock" class="btn btn-success btn-sm" onclick="return confirm('Unblock this user?')" title="Unblock">✓</button>
                 <?php endif; ?>
@@ -183,7 +183,7 @@ $users->execute($params); $users=$users->fetchAll();
   <div class="modal" style="max-width:520px">
     <button class="modal-close" onclick="document.getElementById('user-profile-modal').classList.remove('open')">&times;</button>
     <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
-      <div id="upm-avatar" style="width:50px;height:50px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px;flex-shrink:0"></div>
+      <div id="upm-avatar" style="width:50px;height:50px;background:var(--primary);border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:18px;flex-shrink:0"></div>
       <div>
         <h3 id="upm-name" style="margin:0 0 4px 0;color:var(--primary)"></h3>
         <div style="display:flex;gap:6px;align-items:center">

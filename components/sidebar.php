@@ -25,11 +25,11 @@ $unread_notifs = unread_notification_count($pdo_side, (int)($_SESSION['user_id']
 <div class="sidebar">
     <div class="sidebar-logo">
         <?php if ($role === 'admin'): ?>
-            <h3>⚙️ Admin Panel</h3><p>MUJSTAYS Operations</p>
+            <h3><i class="fas fa-shield-alt" style="margin-right:8px;font-size:15px"></i>Admin Panel</h3><p>MUJSTAYS Operations</p>
         <?php elseif ($role === 'owner'): ?>
-            <h3>🏘️ Owner Panel</h3><p><?= htmlspecialchars($user_name) ?></p>
+            <h3><i class="fas fa-building" style="margin-right:8px;font-size:15px"></i>Owner Panel</h3><p><?= htmlspecialchars($user_name) ?></p>
         <?php else: ?>
-            <h3>🎓 Student Hub</h3><p><?= htmlspecialchars($user_name) ?></p>
+            <h3><i class="fas fa-graduation-cap" style="margin-right:8px;font-size:15px"></i>Student Hub</h3><p><?= htmlspecialchars($user_name) ?></p>
         <?php endif; ?>
     </div>
 

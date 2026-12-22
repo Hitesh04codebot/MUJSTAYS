@@ -100,33 +100,49 @@ $base_paginate_url = '?' . http_build_query($get_without_page);
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
-<body>
+<body class="has-editorial-hero">
 
 <?php require_once 'components/navbar.php'; ?>
 
-<!-- Page Header -->
-<div class="page-header" style="background: url('<?= BASE_URL ?>/assets/img/explorepg.jpg') center/cover no-repeat; position: relative;">
-  <div style="position: absolute; inset: 0; background: linear-gradient(135deg, rgba(26,60,94,0.9) 0%, rgba(46,134,171,0.7) 100%); z-index: 1;"></div>
-  <div class="container" style="position: relative; z-index: 2;">
-    <div class="breadcrumb">
-      <a href="<?= BASE_URL ?>">Home</a>
-      <span class="breadcrumb-sep">›</span>
-      <span>Explore PGs</span>
+<!-- Editorial Page Hero -->
+<section class="editorial-subhero">
+  <div class="container">
+    <div class="hero-stage">
+      <div class="hero-bg-type" aria-hidden="true">
+        <span>FIND YOUR</span>
+        <span>SPACE</span>
+      </div>
+      <div class="hero-fg-media">
+        <img src="<?= BASE_URL ?>/assets/images/hero-pg.jpg" alt="Verified Student PG Accommodation near MUJ">
+      </div>
     </div>
-    <h1>Explore PGs Near MUJ</h1>
 
-    <div style="display:flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <p style="margin:0">
+    <div class="editorial-subhero-bottom">
+      <div>
+        <div class="breadcrumb" style="margin-bottom:8px">
+          <a href="<?= BASE_URL ?>">Home</a>
+          <span class="breadcrumb-sep">›</span>
+          <span>Explore PGs</span>
+        </div>
+        <h1>Explore PGs Near MUJ</h1>
+        <p class="tabular-nums">
           <?= number_format($total) ?> verified PG<?= $total !== 1 ? 's' : '' ?> found
           <?= $q ? "matching <strong>\"" . htmlspecialchars($q) . "\"</strong>" : '' ?>
         </p>
-        <div class="view-toggle" style="display:flex; background: var(--bg2); padding: 5px; border-radius: 30px; border: 1px solid var(--border);">
-            <button class="btn btn-sm active" style="border-radius: 25px; padding: 6px 20px;"><i class="fas fa-th-large"></i> Grid</button>
-            <button class="btn btn-sm" style="border-radius: 25px; padding: 6px 20px; background:none; color: var(--text-muted);" title="Map View coming soon"><i class="fas fa-map-marked-alt"></i> Map</button>
-        </div>
+      </div>
+      <div class="view-toggle" style="display:flex; background: rgba(10,47,92,0.65); padding: 5px; border-radius: 30px; border: 1px solid rgba(120,199,232,0.2);">
+        <button class="btn btn-sm active" style="border-radius: 25px; padding: 6px 20px; background: var(--primary); color: #fff;"><i class="fas fa-th-large"></i> Grid</button>
+        <button class="btn btn-sm" style="border-radius: 25px; padding: 6px 20px; background:none; color: rgba(221,244,255,0.75);" title="Map View coming soon"><i class="fas fa-map-marked-alt"></i> Map</button>
+      </div>
     </div>
   </div>
-</div>
+</section>
+<script>
+window.addEventListener('scroll', function() {
+  const nav = document.querySelector('.has-editorial-hero .navbar');
+  if (nav) nav.classList.toggle('scrolled', window.scrollY > 24);
+}, { passive: true });
+</script>
 
 <div class="section-sm">
   <div class="container">
@@ -146,7 +162,7 @@ $base_paginate_url = '?' . http_build_query($get_without_page);
       <div id="explore-results">
         <!-- Toolbar -->
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
-          <div style="font-size:14px;color:var(--text-muted)">
+          <div class="tabular-nums" style="font-size:14px;color:var(--text-muted)">
             Showing <strong><?= count($listings) ?></strong> of <strong><?= $total ?></strong> PGs
             <?php if ($pag['total_pages'] > 1): ?>
               — Page <?= $pag['current'] ?> of <?= $pag['total_pages'] ?>
@@ -168,11 +184,11 @@ $base_paginate_url = '?' . http_build_query($get_without_page);
         <!-- Active filter pills -->
         <?php if ($q || $gender || $min_price || $max_price || $distance || !empty($room_types) || !empty($amenities)): ?>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">
-          <?php if ($q): ?><span class="badge badge-info" style="cursor:pointer" onclick="window.location.href='<?= BASE_URL ?>/explore.php?' + '<?= http_build_query(array_filter($_GET, fn($k)=>$k!=='q', ARRAY_FILTER_USE_KEY)) ?>'">🔍 "<?= htmlspecialchars($q) ?>" ✕</span><?php endif; ?>
+          <?php if ($q): ?><span class="badge badge-info" style="cursor:pointer" onclick="window.location.href='<?= BASE_URL ?>/explore.php?' + '<?= http_build_query(array_filter($_GET, fn($k)=>$k!=='q', ARRAY_FILTER_USE_KEY)) ?>'"><i class="fas fa-search" style="font-size:10px;margin-right:4px"></i> "<?= htmlspecialchars($q) ?>" <i class="fas fa-times" style="font-size:10px;margin-left:4px"></i></span><?php endif; ?>
 
-          <?php if ($gender): ?><span class="badge badge-info"><?= $gender === 'male' ? '♂ Boys' : '♀ Girls' ?></span><?php endif; ?>
-          <?php if ($min_price || $max_price): ?><span class="badge badge-info">₹<?= number_format($min_price) ?> – ₹<?= number_format($max_price) ?></span><?php endif; ?>
-          <a href="<?= BASE_URL ?>/explore.php" class="badge badge-danger" style="cursor:pointer">⟳ Clear All</a>
+          <?php if ($gender): ?><span class="badge badge-info"><?= $gender === 'male' ? 'Boys' : 'Girls' ?></span><?php endif; ?>
+          <?php if ($min_price || $max_price): ?><span class="badge badge-info tabular-nums">₹<?= number_format($min_price) ?> – ₹<?= number_format($max_price) ?></span><?php endif; ?>
+          <a href="<?= BASE_URL ?>/explore.php" class="badge badge-danger" style="cursor:pointer"><i class="fas fa-redo" style="font-size:10px;margin-right:4px"></i> Clear All</a>
         </div>
         <?php endif; ?>
 
