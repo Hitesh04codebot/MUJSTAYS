@@ -95,6 +95,9 @@ $unread_notifs = unread_notification_count($pdo_side, (int)($_SESSION['user_id']
             <a href="reviews.php" class="sidebar-link <?= $current_page == 'reviews.php' ? 'active' : '' ?>">
                 <i class="fas fa-star"></i> Reviews
             </a>
+            <a href="<?= BASE_URL ?>/complaints.php" class="sidebar-link <?= $current_page == 'complaints.php' ? 'active' : '' ?>">
+                <i class="fas fa-flag"></i> Complaints
+            </a>
 
             <div class="sidebar-section">Settings</div>
             <a href="profile.php" class="sidebar-link <?= $current_page == 'profile.php' ? 'active' : '' ?>">
@@ -118,6 +121,9 @@ $unread_notifs = unread_notification_count($pdo_side, (int)($_SESSION['user_id']
             </a>
 
             <div class="sidebar-section">Activity</div>
+            <a href="<?= BASE_URL ?>/complaints.php" class="sidebar-link <?= $current_page == 'complaints.php' ? 'active' : '' ?>">
+                <i class="fas fa-flag"></i> Complaints
+            </a>
             <a href="notifications.php" class="sidebar-link <?= $current_page == 'notifications.php' ? 'active' : '' ?>">
                 <i class="fas fa-bell"></i> Notifications
                 <?php if ($unread_notifs > 0): ?><span class="badge badge-danger" style="font-size:10px;margin-left:auto"><?= $unread_notifs ?></span><?php endif; ?>

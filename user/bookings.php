@@ -86,6 +86,9 @@ $bk->execute($params); $bookings=$bk->fetchAll();
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
                   <a href="<?= BASE_URL ?>/pg-detail.php?id=<?= $b['pg_id'] ?>" class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></a>
                   <?php if ($b['status']==='pending'): ?>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="payBooking(<?= (int)$b['id'] ?>, this)">
+                    <i class="fas fa-credit-card"></i> Pay Now
+                  </button>
                   <form method="POST" onsubmit="return confirm('Cancel this booking?')">
                     <?= csrf_field() ?><input type="hidden" name="booking_id" value="<?= $b['id'] ?>">
                     <button type="submit" name="cancel_booking" class="btn btn-danger btn-sm">Cancel</button>
@@ -106,4 +109,65 @@ $bk->execute($params); $bookings=$bk->fetchAll();
   </div>
 </div>
 <?php require_once '../components/footer.php'; ?>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+async function payBooking(bookingId, btn) {
+  const orig = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+  try {
+    const res = await fetch('<?= BASE_URL ?>/api/create-razorpay-order.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ booking_id: bookingId })
+    });
+    const data = await res.json();
+    if (!data.success) {
+      alert(data.error || 'Could not initiate payment.');
+      btn.disabled = false;
+      btn.innerHTML = orig;
+      return;
+    }
+
+    const rzp = new Razorpay({
+      key: data.key_id,
+      amount: data.amount,
+      currency: 'INR',
+      name: 'MUJSTAYS',
+      description: 'Booking Deposit - ' + data.pg_title,
+      order_id: data.order_id,
+      prefill: {
+        name: data.user_name,
+        email: data.user_email,
+        contact: data.user_phone
+      },
+      handler: async function (response) {
+        const cbRes = await fetch('<?= BASE_URL ?>/api/payment-callback.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(response)
+        });
+        const cbData = await cbRes.json();
+        if (cbData.success) {
+          alert(cbData.message || 'Payment successful!');
+          window.location.reload();
+        } else {
+          alert(cbData.error || 'Payment verification failed.');
+        }
+      },
+      modal: {
+        ondismiss: function () {
+          btn.disabled = false;
+          btn.innerHTML = orig;
+        }
+      }
+    });
+    rzp.open();
+  } catch (e) {
+    alert('Network error while starting payment.');
+    btn.disabled = false;
+    btn.innerHTML = orig;
+  }
+}
+</script>
 </body></html>

@@ -9,6 +9,7 @@ $success = false;
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $isAjax = strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest';
     if (!verify_csrf()) {
         $error = 'Invalid security token, please try again.';
     } else {
@@ -19,11 +20,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$name || !$email || !$subject || !$message) {
             $error = 'All fields are required.';
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $error = 'Please enter a valid email address.';
         } else {
-            // Usually we would insert this into a 'contact_queries' table or send an email to the admin.
-            // For now, we simulate success smoothly.
-            $success = true;
+            try {
+                $pdo->exec(
+                    'CREATE TABLE IF NOT EXISTS contact_queries (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        name VARCHAR(150) NOT NULL,
+                        email VARCHAR(150) NOT NULL,
+                        subject VARCHAR(255) NOT NULL,
+                        message TEXT NOT NULL,
+                        status ENUM("new", "read", "replied") DEFAULT "new",
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+                );
+                $stmt = $pdo->prepare(
+                    'INSERT INTO contact_queries (name, email, subject, message) VALUES (?, ?, ?, ?)'
+                );
+                $stmt->execute([$name, $email, $subject, $message]);
+                $success = true;
+            } catch (PDOException $e) {
+                $error = 'Unable to send your message right now. Please try again later.';
+            }
         }
+    }
+
+    if ($isAjax) {
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => $success,
+            'message' => $success ? 'Your message has been sent successfully. Our team will contact you soon!' : $error
+        ]);
+        exit;
     }
 }
 ?>
@@ -192,7 +221,8 @@ window.addEventListener('scroll', function() {
                     <?php if ($error): ?>
                         <div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i> <?= htmlspecialchars($error) ?></div>
                     <?php endif; ?>
-                    <form method="POST" action="">
+                    <div id="contactAlert"></div>
+                    <form id="contactForm" method="POST" action="">
                         <?= csrf_field() ?>
                         <div class="form-row-2 mb-16">
                             <div class="form-group mb-0">
@@ -212,7 +242,7 @@ window.addEventListener('scroll', function() {
                             <label class="form-label">Message <span class="req">*</span></label>
                             <textarea name="message" class="form-control" rows="5" required placeholder="Type your message here..."></textarea>
                         </div>
-                        <button type="submit" class="btn btn-primary btn-xl">Send Message <i class="fas fa-paper-plane" style="margin-left: 8px;"></i></button>
+                        <button type="submit" id="contactSubmitBtn" class="btn btn-primary btn-xl">Send Message <i class="fas fa-paper-plane" style="margin-left: 8px;"></i></button>
                     </form>
                 <?php endif; ?>
             </div>
@@ -220,6 +250,41 @@ window.addEventListener('scroll', function() {
         </div>
     </div>
 </main>
+
+<script>
+document.getElementById('contactForm')?.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const form = this;
+    const alertBox = document.getElementById('contactAlert');
+    const btn = document.getElementById('contactSubmitBtn');
+    const originalHtml = btn.innerHTML;
+
+    btn.disabled = true;
+    btn.innerHTML = 'Sending... <i class="fas fa-spinner fa-spin" style="margin-left: 8px;"></i>';
+    alertBox.innerHTML = '';
+
+    try {
+        const res = await fetch(window.location.href, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            body: new FormData(form)
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            alertBox.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle"></i> ' + data.message + '</div>';
+            form.reset();
+        } else {
+            alertBox.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i> ' + (data.message || 'Something went wrong.') + '</div>';
+        }
+    } catch (err) {
+        alertBox.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i> Network error. Please try again.</div>';
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+    }
+});
+</script>
 
 <?php require_once 'components/footer.php'; ?>
 </body>

@@ -170,17 +170,6 @@ window.addEventListener('scroll', function() {
               — Page <?= $pag['current'] ?> of <?= $pag['total_pages'] ?>
             <?php endif; ?>
           </div>
-          <div style="display:flex;gap:8px;align-items:center">
-            <select class="form-select" style="width:auto" onchange="window.location.href=this.value">
-              <?php
-              $sorts = ['relevance'=>'Relevance','price_asc'=>'Price: Low–High','price_desc'=>'Price: High–Low','rating'=>'Rating','newest'=>'Newest','distance'=>'Distance'];
-              foreach ($sorts as $val => $label):
-                $url = '?' . http_build_query(array_merge($_GET, ['sort'=>$val, 'page'=>1]));
-              ?>
-              <option value="<?= $url ?>" <?= $sort === $val ? 'selected' : '' ?>><?= $label ?></option>
-              <?php endforeach; ?>
-            </select>
-          </div>
         </div>
 
         <!-- Active filter pills -->
@@ -229,6 +218,7 @@ window.addEventListener('scroll', function() {
 <script>
 let exploreMap = null;
 const exploreListings = <?= json_encode(array_map(fn($p) => [
+  'id'    => (int)$p['id'],
   'title' => $p['title'],
   'slug'  => $p['slug'],
   'price' => format_currency($p['price_min']),
@@ -261,7 +251,7 @@ function setExploreView(mode) {
         const lat = pg.lat ?? (26.8439 + (i % 5 - 2) * 0.003);
         const lng = pg.lng ?? (75.5652 + (Math.floor(i / 5) - 1) * 0.004);
         L.marker([lat, lng]).addTo(exploreMap)
-          .bindPopup(`<strong>${pg.title}</strong><br>${pg.area} · ${pg.price}/mo<br><a href="<?= BASE_URL ?>/pg-detail.php?slug=${pg.slug}">View PG &rarr;</a>`);
+          .bindPopup(`<strong>${pg.title}</strong><br>${pg.area} · ${pg.price}/mo<br><a href="<?= BASE_URL ?>/pg-detail.php?id=${pg.id}">View PG &rarr;</a>`);
       });
     }
     setTimeout(() => {

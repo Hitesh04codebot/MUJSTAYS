@@ -30,21 +30,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 flash_set('success', 'Complaint closed.');
                 break;
         }
-        redirect('complaints.php');
+        $redirectStatus = $_POST['current_status'] ?? 'open';
+        redirect('complaints.php?status=' . urlencode($redirectStatus));
     }
 }
 
-$status = $_GET['status'] ?? 'open';
-$stmt = $pdo->prepare("
+$allowedStatuses = ['open', 'in_review', 'resolved', 'closed'];
+$status = in_array($_GET['status'] ?? '', $allowedStatuses, true) ? $_GET['status'] : 'open';
+$search = trim($_GET['q'] ?? '');
+
+// Fetch counts per status for tab badges
+$counts = array_fill_keys($allowedStatuses, 0);
+$countStmt = $pdo->query("SELECT status, COUNT(*) as total FROM complaints GROUP BY status");
+foreach ($countStmt->fetchAll() as $row) {
+    if (isset($counts[$row['status']])) {
+        $counts[$row['status']] = (int)$row['total'];
+    }
+}
+
+$sql = "
     SELECT c.*, u.name as reporter_name, u.email as reporter_email, ru.name as reported_user_name, pg.title as pg_title
     FROM complaints c
     JOIN users u ON c.reporter_id = u.id
     LEFT JOIN users ru ON c.reported_user_id = ru.id
     LEFT JOIN pg_listings pg ON c.pg_id = pg.id
     WHERE c.status = ?
-    ORDER BY c.created_at DESC
-");
-$stmt->execute([$status]);
+";
+$params = [$status];
+
+if ($search !== '') {
+    $sql .= " AND (c.description LIKE ? OR u.name LIKE ? OR u.email LIKE ? OR pg.title LIKE ?)";
+    $like = '%' . $search . '%';
+    array_push($params, $like, $like, $like, $like);
+}
+
+$sql .= " ORDER BY c.created_at DESC";
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
 $complaints = $stmt->fetchAll();
 ?>
 <!DOCTYPE html>
@@ -65,11 +87,20 @@ $complaints = $stmt->fetchAll();
         <h2 class="mb-24">Complaints & Disputes</h2>
         
         <div class="tabs">
-            <a href="?status=open" class="tab-btn <?= $status=='open'?'active':'' ?>">Open</a>
-            <a href="?status=in_review" class="tab-btn <?= $status=='in_review'?'active':'' ?>">In Review</a>
-            <a href="?status=resolved" class="tab-btn <?= $status=='resolved'?'active':'' ?>">Resolved</a>
-            <a href="?status=closed" class="tab-btn <?= $status=='closed'?'active':'' ?>">Closed</a>
+            <a href="?status=open" class="tab-btn <?= $status=='open'?'active':'' ?>">Open (<?= $counts['open'] ?>)</a>
+            <a href="?status=in_review" class="tab-btn <?= $status=='in_review'?'active':'' ?>">In Review (<?= $counts['in_review'] ?>)</a>
+            <a href="?status=resolved" class="tab-btn <?= $status=='resolved'?'active':'' ?>">Resolved (<?= $counts['resolved'] ?>)</a>
+            <a href="?status=closed" class="tab-btn <?= $status=='closed'?'active':'' ?>">Closed (<?= $counts['closed'] ?>)</a>
         </div>
+
+        <form method="GET" action="" class="mb-24" style="display:flex; gap:12px; max-width:460px;">
+            <input type="hidden" name="status" value="<?= htmlspecialchars($status) ?>">
+            <input type="text" name="q" class="form-control" value="<?= htmlspecialchars($search) ?>" placeholder="Search by reporter, property, or description...">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <?php if ($search !== ''): ?>
+                <a href="?status=<?= urlencode($status) ?>" class="btn btn-outline">Reset</a>
+            <?php endif; ?>
+        </form>
 
         <?php if (flash_has('success')): ?><div class="alert alert-success"><?= flash_get('success') ?></div><?php endif; ?>
         <?php if (flash_has('error')): ?><div class="alert alert-error"><?= flash_get('error') ?></div><?php endif; ?>
@@ -102,6 +133,7 @@ $complaints = $stmt->fetchAll();
                         <div style="flex:1; border-left:1px solid var(--border); padding-left:24px">
                             <form method="POST">
                                 <?= csrf_field() ?>
+                                <input type="hidden" name="current_status" value="<?= htmlspecialchars($status) ?>">
                                 <input type="hidden" name="id" value="<?= $c['id'] ?>">
                                 <div class="form-group mb-12">
                                     <label class="form-label small">Admin Note / Response</label>

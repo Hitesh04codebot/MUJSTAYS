@@ -25,7 +25,7 @@ function send_email(string $to, string $to_name, string $subject, string $html_b
     $headers .= "Reply-To: " . SITE_EMAIL . "\r\n";
     $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
     $headers .= "MIME-Version: 1.0\r\n";
-    return mail($to, $subject, $html_body, $headers);
+    return @mail($to, $subject, $html_body, $headers);
 }
 
 function send_via_phpmailer(string $to, string $to_name, string $subject, string $html_body): bool {

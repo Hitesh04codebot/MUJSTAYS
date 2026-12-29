@@ -50,15 +50,16 @@ define('MUJ_LAT', 26.8370);             // MUJ Main Gate coordinates
 define('MUJ_LNG', 75.5560);
 
 // --- Payment Gateway (Razorpay) ---
-define('RAZORPAY_KEY_ID',     $_ENV['RAZORPAY_KEY_ID'] ?? 'rzp_test_YOUR_KEY_ID');
-define('RAZORPAY_KEY_SECRET', $_ENV['RAZORPAY_KEY_SECRET'] ?? 'YOUR_KEY_SECRET');
+define('RAZORPAY_KEY_ID',        $_ENV['RAZORPAY_KEY_ID'] ?? 'rzp_test_UHpDzG73tCPj1D');
+define('RAZORPAY_KEY_SECRET',    $_ENV['RAZORPAY_KEY_SECRET'] ?? '0o56WFQAMxbIoazgi3ukmtc0');
+define('RAZORPAY_WEBHOOK_SECRET',$_ENV['RAZORPAY_WEBHOOK_SECRET'] ?? 'YOUR_WEBHOOK_SECRET');
 
 // --- Email / SMTP ---
-define('SMTP_HOST',   ($_ENV['SMTP_HOST']   ?? getenv('SMTP_HOST'))   ?: 'smtp.gmail.com');
-define('SMTP_USER',   ($_ENV['SMTP_USER']   ?? getenv('SMTP_USER'))   ?: '');
-define('SMTP_PASS',   ($_ENV['SMTP_PASS']   ?? getenv('SMTP_PASS'))   ?: '');
-define('SMTP_PORT',   ($_ENV['SMTP_PORT']   ?? getenv('SMTP_PORT'))   ?: 587);
-define('SMTP_SECURE', ($_ENV['SMTP_SECURE'] ?? getenv('SMTP_SECURE')) ?: 'tls');
+define('SMTP_HOST',   $_ENV['SMTP_HOST']   ?? 'smtp.gmail.com');
+define('SMTP_USER',   $_ENV['SMTP_USER']   ?? 'hiteshkandari@gmail.com');
+define('SMTP_PASS',   $_ENV['SMTP_PASS']   ?? 'mlyq tung sbqy ioxe');
+define('SMTP_PORT',   $_ENV['SMTP_PORT']   ?? 587);
+define('SMTP_SECURE', $_ENV['SMTP_SECURE'] ?? 'tls');
 
 // --- Google Maps ---
 define('GOOGLE_MAPS_API_KEY', 'YOUR_GOOGLE_MAPS_API_KEY');
