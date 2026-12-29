@@ -18,6 +18,7 @@ $distance  = (float)($_GET['distance'] ?? 0);
 $sort      = $_GET['sort'] ?? 'relevance';
 $room_types= (array)($_GET['room_type'] ?? []);
 $amenities = (array)($_GET['amenities'] ?? []);
+$property_type = in_array($_GET['property_type'] ?? '', ['pg', 'flat'], true) ? $_GET['property_type'] : '';
 
 if ($q) {
     $where[] = "(p.title LIKE ? OR a.name LIKE ? OR p.address LIKE ?)";
@@ -27,6 +28,11 @@ if ($q) {
 if ($gender) {
     $where[] = "p.gender_preference = ?";
     $params[] = $gender;
+}
+
+if ($property_type) {
+    $where[] = "p.property_type = ?";
+    $params[] = $property_type;
 }
 if ($min_price > 0) {
     $where[] = "p.price_min >= ?";
@@ -169,6 +175,15 @@ window.addEventListener('scroll', function() {
             <?php if ($pag['total_pages'] > 1): ?>
               — Page <?= $pag['current'] ?> of <?= $pag['total_pages'] ?>
             <?php endif; ?>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select class="form-select" style="width:auto" onchange="window.location.href=this.value">
+              <?php foreach ([''=>'All Types','pg'=>'PG Only','flat'=>'Flat Only'] as $ptVal => $ptLbl):
+                $ptUrl = '?' . http_build_query(array_merge($_GET, ['property_type'=>$ptVal, 'page'=>1]));
+              ?>
+                <option value="<?= $ptUrl ?>" <?= $property_type === $ptVal ? 'selected' : '' ?>><?= $ptLbl ?></option>
+              <?php endforeach; ?>
+            </select>
           </div>
         </div>
 

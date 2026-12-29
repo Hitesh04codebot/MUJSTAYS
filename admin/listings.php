@@ -16,9 +16,16 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && verify_csrf()) {
     $listing = $pdo->prepare("SELECT * FROM pg_listings WHERE id=?"); $listing->execute([$lid]); $listing=$listing->fetch();
     if ($listing) {
         if ($action==='approve') {
-            $pdo->prepare("UPDATE pg_listings SET status='approved',rejection_reason=NULL WHERE id=?")->execute([$lid]);
-            create_notification($pdo,$listing['owner_id'],'listing_approved','Listing Approved! 🎉',"Your listing '{$listing['title']}' has been approved and is now live!",'/owner/listings.php');
-            flash_set('success','Listing approved and is now live.');
+            $kycStmt = $pdo->prepare("SELECT is_kyc_verified FROM users WHERE id = ?");
+            $kycStmt->execute([$listing['owner_id']]);
+            $isKycVerified = (int)$kycStmt->fetchColumn();
+            if (!$isKycVerified) {
+                flash_set('error', 'Cannot approve this listing: the owner\'s KYC is not verified yet.');
+            } else {
+                $pdo->prepare("UPDATE pg_listings SET status='approved',rejection_reason=NULL WHERE id=?")->execute([$lid]);
+                create_notification($pdo,$listing['owner_id'],'listing_approved','Listing Approved! 🎉',"Your listing '{$listing['title']}' has been approved and is now live!",'/owner/listings.php');
+                flash_set('success','Listing approved and is now live.');
+            }
         } elseif ($action==='reject') {
             $pdo->prepare("UPDATE pg_listings SET status='rejected',rejection_reason=? WHERE id=?")->execute([$reason,$lid]);
             create_notification($pdo,$listing['owner_id'],'listing_rejected','Listing Not Approved',"Your listing '{$listing['title']}' was not approved. Reason: $reason",'/owner/listings.php');

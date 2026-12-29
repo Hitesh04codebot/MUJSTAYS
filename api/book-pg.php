@@ -24,10 +24,15 @@ if (!$pg_id||!$rt_id||!$mov_in) { echo json_encode(['error'=>'Missing required f
 if (strtotime($mov_in)===false||strtotime($mov_in)<strtotime('+2 days')) { echo json_encode(['error'=>'Move-in date must be at least 3 days from today.']); exit; }
 
 // Validate room
-$rt=$pdo->prepare("SELECT rt.*,p.owner_id,p.title AS pg_title FROM room_types rt JOIN pg_listings p ON p.id=rt.pg_id WHERE rt.id=? AND rt.pg_id=? AND p.status='approved'");
+$rt=$pdo->prepare("SELECT rt.*,p.owner_id,p.title AS pg_title,p.rental_basis FROM room_types rt JOIN pg_listings p ON p.id=rt.pg_id WHERE rt.id=? AND rt.pg_id=? AND p.status='approved'");
 $rt->execute([$rt_id,$pg_id]); $rt=$rt->fetch();
 if (!$rt) { echo json_encode(['error'=>'Invalid room selection.']); exit; }
 if ($rt['available_beds']<=0) { echo json_encode(['error'=>'This room type is full.']); exit; }
+
+$basis = $rt['rental_basis'] ?? 'monthly';
+if ($basis === '6_months' && $duration !== 6) { echo json_encode(['error'=>'This property is available for 6 months only.']); exit; }
+if ($basis === '1_year' && $duration !== 12) { echo json_encode(['error'=>'This property is available for 1 year (12 months) only.']); exit; }
+if ($basis === '6_or_12_months' && !in_array($duration, [6, 12], true)) { echo json_encode(['error'=>'This property is available for 6 months or 1 year only.']); exit; }
 
 // Prevent duplicate pending booking
 $dup=$pdo->prepare("SELECT id FROM bookings WHERE student_id=? AND pg_id=? AND status IN ('pending','confirmed')");

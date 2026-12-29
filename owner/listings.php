@@ -83,7 +83,11 @@ $counts->execute([$uid]); $counts=array_column($counts->fetchAll(),'cnt','status
               </div>
             </div>
             <div style="flex-shrink:0;display:flex;flex-direction:column;gap:8px;align-items:flex-end">
-              <a href="<?= BASE_URL ?>/pg-detail.php?id=<?= $l['id'] ?>" class="btn btn-ghost btn-sm" target="_blank"><i class="fas fa-eye"></i> View</a>
+              <?php if ($l['status'] === 'approved'): ?>
+                <a href="<?= BASE_URL ?>/pg-detail.php?id=<?= $l['id'] ?>" class="btn btn-ghost btn-sm" target="_blank"><i class="fas fa-eye"></i> View</a>
+              <?php else: ?>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="openPreviewModal(<?= (int)$l['id'] ?>, '<?= htmlspecialchars(addslashes($l['title'])) ?>')"><i class="fas fa-eye"></i> View</button>
+              <?php endif; ?>
               <a href="edit-listing.php?id=<?= $l['id'] ?>" class="btn btn-outline btn-sm"><i class="fas fa-edit"></i> Edit</a>
               <?php if ($l['status']==='approved'): ?>
               <form method="POST">
@@ -110,4 +114,29 @@ $counts->execute([$uid]); $counts=array_column($counts->fetchAll(),'cnt','status
   </div>
 </div>
 <?php require_once '../components/footer.php'; ?>
+<div id="pgPreviewModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:9999; align-items:center; justify-content:center; padding:20px;">
+  <div style="background:#fff; border-radius:14px; width:100%; max-width:1100px; height:88vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 50px -12px rgba(0,0,0,0.35);">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid var(--border); background:var(--bg2);">
+      <div>
+        <strong id="previewModalTitle" style="font-size:16px;">Listing Preview</strong>
+        <span class="badge badge-warning" style="margin-left:8px;">Demo Preview (Pending Review)</span>
+      </div>
+      <button type="button" onclick="closePreviewModal()" class="btn btn-ghost btn-sm" style="font-size:18px;">&times;</button>
+    </div>
+    <div style="flex:1; overflow-y:auto; width:100%;">
+      <iframe id="previewIframe" src="about:blank" onload="if(this.contentWindow && this.contentWindow.document.body){ this.style.height = (this.contentWindow.document.documentElement.scrollHeight + 40) + 'px'; }" style="width:100%; min-height:2400px; border:0; pointer-events:none; display:block;"></iframe>
+    </div>
+  </div>
+</div>
+<script>
+function openPreviewModal(id, title) {
+  document.getElementById('previewModalTitle').textContent = title + ' — Website Preview';
+  document.getElementById('previewIframe').src = '<?= BASE_URL ?>/pg-detail.php?id=' + id + '&preview=1';
+  document.getElementById('pgPreviewModal').style.display = 'flex';
+}
+function closePreviewModal() {
+  document.getElementById('pgPreviewModal').style.display = 'none';
+  document.getElementById('previewIframe').src = 'about:blank';
+}
+</script>
 </body></html>

@@ -22,6 +22,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $lat         = (float)($_POST['latitude'] ?? 26.8467);
         $lng         = (float)($_POST['longitude'] ?? 75.5664);
         $gender      = in_array($_POST['gender_preference']??'', ['male','female','any']) ? $_POST['gender_preference'] : 'any';
+        $property_type = in_array($_POST['property_type']??'', ['pg','flat'], true) ? $_POST['property_type'] : 'pg';
+        $rental_basis = in_array($_POST['rental_basis']??'', ['monthly','6_months','1_year','6_or_12_months'], true) ? $_POST['rental_basis'] : 'monthly';
+        $phones_arr   = array_values(array_filter([
+            sanitize($_POST['contact_phone_1'] ?? ''),
+            sanitize($_POST['contact_phone_2'] ?? ''),
+            sanitize($_POST['contact_phone_3'] ?? ''),
+        ]));
+        $contact_phones = implode(', ', array_slice($phones_arr, 0, 3));
         $rules       = trim($_POST['rules'] ?? '');
 
         // Amenities
@@ -71,8 +79,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $price_min = !empty($room_prices_all) ? min($room_prices_all) : 0;
             $price_max = !empty($room_prices_all) ? max($room_prices_all) : 0;
 
-            $stmt = $pdo->prepare("INSERT INTO pg_listings (owner_id,area_id,title,slug,description,address,latitude,longitude,distance_from_muj,price_min,price_max,gender_preference,has_food,has_wifi,has_ac,has_parking,has_laundry,has_gym,has_cctv,has_warden,has_transport,rules,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending')");
-            $stmt->execute([$uid,$area_id,$title,$slug,$description,$address,$lat,$lng,$distance,$price_min,$price_max,$gender,$am_values['has_food'],$am_values['has_wifi'],$am_values['has_ac'],$am_values['has_parking'],$am_values['has_laundry'],$am_values['has_gym'],$am_values['has_cctv'],$am_values['has_warden'],$am_values['has_transport'],$rules]);
+            $pdo->exec("ALTER TABLE pg_listings ADD COLUMN IF NOT EXISTS property_type ENUM('pg','flat') NOT NULL DEFAULT 'pg' AFTER title");
+            $pdo->exec("ALTER TABLE pg_listings ADD COLUMN IF NOT EXISTS rental_basis ENUM('monthly','6_months','1_year','6_or_12_months') NOT NULL DEFAULT 'monthly' AFTER gender_preference");
+            $pdo->exec("ALTER TABLE pg_listings ADD COLUMN IF NOT EXISTS contact_phones VARCHAR(100) NULL AFTER rental_basis");
+            $pdo->exec("ALTER TABLE room_types MODIFY COLUMN type VARCHAR(30) NOT NULL");
+            $stmt = $pdo->prepare("INSERT INTO pg_listings (owner_id,area_id,title,property_type,slug,description,address,latitude,longitude,distance_from_muj,price_min,price_max,gender_preference,rental_basis,contact_phones,has_food,has_wifi,has_ac,has_parking,has_laundry,has_gym,has_cctv,has_warden,has_transport,rules,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending')");
+            $stmt->execute([$uid,$area_id,$title,$property_type,$slug,$description,$address,$lat,$lng,$distance,$price_min,$price_max,$gender,$rental_basis,$contact_phones,$am_values['has_food'],$am_values['has_wifi'],$am_values['has_ac'],$am_values['has_parking'],$am_values['has_laundry'],$am_values['has_gym'],$am_values['has_cctv'],$am_values['has_warden'],$am_values['has_transport'],$rules]);
             $pg_id = $pdo->lastInsertId();
 
             // Room types
@@ -180,11 +192,43 @@ $areas_db = $pdo->query("SELECT * FROM areas ORDER BY name ASC")->fetchAll();
             <div id="map-picker" style="height:350px; width:100%; margin-top:12px; border-radius:12px; border:1px solid var(--border); display:none; z-index:10; box-shadow: var(--shadow-sm);"></div>
           </div>
           <div class="form-group">
+            <label class="form-label">Accommodation Type <span class="req">*</span></label>
+            <div style="display:flex;gap:16px">
+              <?php foreach(['pg'=>'🏠 PG / Hostel','flat'=>'🏢 Flat / Apartment'] as $v=>$l): ?>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="radio" name="property_type" value="<?= $v ?>" <?= ($_POST['property_type']??'pg')===$v?'checked':'' ?>> <?= $l ?></label>
+              <?php endforeach; ?>
+            </div>
+          </div>
+          <div class="form-group">
             <label class="form-label">Gender Preference</label>
             <div style="display:flex;gap:12px">
               <?php foreach(['any'=>'⚥ Co-ed','male'=>'♂ Boys Only','female'=>'♀ Girls Only'] as $v=>$l): ?>
                 <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="radio" name="gender_preference" value="<?= $v ?>" <?= ($_POST['gender_preference']??'any')===$v?'checked':'' ?>> <?= $l ?></label>
               <?php endforeach; ?>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rental / Stay Duration Basis</label>
+            <select name="rental_basis" class="form-select">
+              <?php
+              $basisOpts = [
+                  'monthly'        => 'Monthly Basis (Flexible: 1–12 Months)',
+                  '6_months'       => '6 Months Only',
+                  '1_year'         => '1 Year Only (12 Months)',
+                  '6_or_12_months' => '6 Months or 1 Year Only',
+              ];
+              $selBasis = $_POST['rental_basis'] ?? 'monthly';
+              foreach ($basisOpts as $val => $lbl): ?>
+                <option value="<?= $val ?>" <?= $selBasis === $val ? 'selected' : '' ?>><?= $lbl ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contact Phone Numbers (up to 3)</label>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
+              <input type="text" name="contact_phone_1" class="form-control" placeholder="Phone 1 (Primary)" value="<?= htmlspecialchars($_POST['contact_phone_1']??'') ?>">
+              <input type="text" name="contact_phone_2" class="form-control" placeholder="Phone 2 (Optional)" value="<?= htmlspecialchars($_POST['contact_phone_2']??'') ?>">
+              <input type="text" name="contact_phone_3" class="form-control" placeholder="Phone 3 (Optional)" value="<?= htmlspecialchars($_POST['contact_phone_3']??'') ?>">
             </div>
           </div>
         </div>
@@ -199,7 +243,17 @@ $areas_db = $pdo->query("SELECT * FROM areas ORDER BY name ASC")->fetchAll();
           <h3 style="margin-bottom:24px"><i class="fas fa-bed" style="color:var(--accent)"></i> Room Types & Pricing</h3>
           <p style="color:var(--text-muted)">Add at least one room type. You can add multiple types with different prices.</p>
           <div id="room-rows">
-            <?php $room_types_opts = ['single','double','triple','dormitory']; ?>
+            <?php $room_types_opts = [
+              'single'       => 'PG: Single',
+              'double'       => 'PG: Double',
+              'triple'       => 'PG: Triple',
+              '1bhk_hall'    => 'Flat: 1 BHK with Hall',
+              'studio'       => 'Flat: Studio (1 BHK without Hall)',
+              '2bhk_hall'    => 'Flat: 2 BHK with Hall',
+              '2bhk_no_hall' => 'Flat: 2 BHK without Hall',
+              '3bhk_hall'    => 'Flat: 3 BHK with Hall',
+              '3bhk_no_hall' => 'Flat: 3 BHK without Hall',
+            ]; ?>
             <div class="room-row" style="background:var(--bg);border-radius:10px;padding:16px;margin-bottom:12px;border:1px solid var(--border)">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
                 <strong style="color:var(--primary)">Room Type 1</strong>
@@ -273,6 +327,34 @@ $areas_db = $pdo->query("SELECT * FROM areas ORDER BY name ASC")->fetchAll();
 <?php require_once '../components/footer.php'; ?>
 <script>
 var BASE_URL='<?= BASE_URL ?>';
+const pgRoomOpts = [
+  ['single', 'PG: Single'],
+  ['double', 'PG: Double'],
+  ['triple', 'PG: Triple']
+];
+const flatRoomOpts = [
+  ['1bhk_hall', 'Flat: 1 BHK with Hall'],
+  ['studio', 'Flat: Studio (1 BHK without Hall)'],
+  ['2bhk_hall', 'Flat: 2 BHK with Hall'],
+  ['2bhk_no_hall', 'Flat: 2 BHK without Hall'],
+  ['3bhk_hall', 'Flat: 3 BHK with Hall'],
+  ['3bhk_no_hall', 'Flat: 3 BHK without Hall']
+];
+
+function syncRoomTypeOptions() {
+  const checked = document.querySelector('input[name="property_type"]:checked');
+  const isFlat = checked && checked.value === 'flat';
+  const opts = isFlat ? flatRoomOpts : pgRoomOpts;
+  document.querySelectorAll('select[name="room_type[]"]').forEach(sel => {
+    const prev = sel.value;
+    sel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+    if (opts.some(([v]) => v === prev)) sel.value = prev;
+  });
+}
+
+document.querySelectorAll('input[name="property_type"]').forEach(r => r.addEventListener('change', syncRoomTypeOptions));
+document.addEventListener('DOMContentLoaded', syncRoomTypeOptions);
+
 var roomCount=1;
 document.getElementById('add-room-btn')?.addEventListener('click',function(){
   roomCount++;
@@ -282,13 +364,14 @@ document.getElementById('add-room-btn')?.addEventListener('click',function(){
       <button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('.room-row').remove()" style="color:var(--danger)"><i class="fas fa-trash"></i></button>
     </div>
     <div class="form-row" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr">
-      <div class="form-group"><label class="form-label">Type</label><select name="room_type[]" class="form-select"><option value="single">Single</option><option value="double">Double</option><option value="triple">Triple</option><option value="dormitory">Dormitory</option></select></div>
+      <div class="form-group"><label class="form-label">Type</label><select name="room_type[]" class="form-select"></select></div>
       <div class="form-group"><label class="form-label">Price/Month (₹)</label><input type="number" name="room_price[]" class="form-control" placeholder="8000" min="0"></div>
       <div class="form-group"><label class="form-label">Security Deposit (₹)</label><input type="number" name="room_deposit[]" class="form-control" placeholder="10000" min="0"></div>
       <div class="form-group"><label class="form-label">Total Beds</label><input type="number" name="room_total_beds[]" class="form-control" placeholder="4" min="1"></div>
       <div class="form-group"><label class="form-label">Available Beds</label><input type="number" name="room_available_beds[]" class="form-control" placeholder="4" min="0"></div>
     </div></div>`;
   document.getElementById('room-rows').insertAdjacentHTML('beforeend',tpl);
+  syncRoomTypeOptions();
 });
 
 let uploadedFiles = [];

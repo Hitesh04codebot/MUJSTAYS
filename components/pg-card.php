@@ -64,6 +64,7 @@ $half_star  = ($rating - $full_stars) >= 0.5;
 
     <!-- Badges row -->
     <div class="pg-card-badge-row" style="position:absolute; bottom:12px; left:12px; display:flex; gap:6px; flex-wrap:wrap; z-index:2;">
+      <span class="badge" style="background:<?= ($pg['property_type'] ?? 'pg') === 'flat' ? '#7c3aed' : 'var(--primary)' ?>; color:#fff; box-shadow:var(--shadow-sm);"><?= ($pg['property_type'] ?? 'pg') === 'flat' ? 'Flat' : 'PG' ?></span>
       <?= gender_badge($pg['gender_preference'] ?? 'any') ?>
       <?php if (!empty($pg['is_featured'])): ?>
         <span class="badge" style="background:var(--accent); color:#fff; box-shadow:var(--shadow-sm);"><i class="fas fa-star" style="font-size:10px;margin-right:3px"></i>Featured</span>

@@ -54,8 +54,8 @@ if ($paidCheck->fetch()) {
     exit;
 }
 
-// Always compute amount from DB (security_deposit or total_amount)
-$amountRupees = (int)($booking['security_deposit'] > 0 ? $booking['security_deposit'] : $booking['total_amount']);
+// Always compute full booking amount from DB (security_deposit + rent * months)
+$amountRupees = (int)$booking['total_amount'];
 if ($amountRupees <= 0) {
     echo json_encode(['error' => 'Invalid payable amount.']);
     exit;

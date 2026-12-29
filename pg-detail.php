@@ -9,16 +9,24 @@ require_once 'includes/helpers.php';
 $pg_id = (int)($_GET['id'] ?? 0);
 if (!$pg_id) { header('Location: ' . BASE_URL . '/explore.php'); exit; }
 
+$is_preview = !empty($_GET['preview']) && is_logged_in() && in_array(current_role(), ['owner', 'admin'], true);
+
 // Fetch PG
-$stmt = $pdo->prepare("
+$sql = "
     SELECT p.*, a.name AS area_name, u.name AS owner_name, u.phone AS owner_phone,
            u.profile_photo AS owner_photo, u.is_kyc_verified,
            u.id AS owner_user_id
     FROM pg_listings p
     JOIN users u ON u.id = p.owner_id
     JOIN areas a ON a.id = p.area_id
-    WHERE p.id = ? AND p.status = 'approved' AND p.is_deleted = 0
-");
+    WHERE p.id = ? AND p.is_deleted = 0
+";
+if ($is_preview && current_role() === 'owner') {
+    $sql .= " AND p.owner_id = " . (int)current_user_id();
+} elseif (!$is_preview) {
+    $sql .= " AND p.status = 'approved'";
+}
+$stmt = $pdo->prepare($sql);
 $stmt->execute([$pg_id]);
 $pg = $stmt->fetch();
 if (!$pg) { header('Location: ' . BASE_URL . '/explore.php?error=notfound'); exit; }
@@ -232,10 +240,10 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
             </div>
             <?php endif; ?>
           </div>
-          <div style="text-align:right">
+          <div style="text-align:left">
             <div class="tabular-nums" style="font-size:2rem;font-weight:600;color:var(--primary)"><?= format_currency($pg['price_min']) ?></div>
             <div style="font-size:13px;color:var(--text-muted)">onwards/month</div>
-            <div style="display:flex;align-items:center;gap:6px;margin-top:8px;justify-content:flex-end">
+            <div style="display:flex;align-items:center;gap:6px;margin-top:8px;justify-content:flex-start">
               <?php $rating = (float)$pg['avg_rating']; $mode = 'display'; $size = 'normal'; require 'components/star-rating.php'; ?>
               <span style="font-weight:600;color:var(--primary)"><?= number_format($rating,1) ?></span>
               <span style="color:var(--text-muted);font-size:13px">(<?= $pg['total_reviews'] ?> reviews)</span>
@@ -514,6 +522,14 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
               </div>
               <div>
                 <div style="font-weight:700;color:var(--primary)"><?= htmlspecialchars($pg['owner_name']) ?></div>
+                <?php
+                $displayPhones = !empty($pg['contact_phones']) ? array_filter(array_map('trim', explode(',', $pg['contact_phones']))) : (!empty($pg['owner_phone']) ? [$pg['owner_phone']] : []);
+                if (!empty($displayPhones)): ?>
+                  <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+                    <i class="fas fa-phone-alt" style="margin-right:4px;"></i>
+                    <?= htmlspecialchars(implode(' · ', $displayPhones)) ?>
+                  </div>
+                <?php endif; ?>
                 <?php if ($pg['is_kyc_verified']): ?>
                   <span class="badge badge-success" style="font-size:11px"><i class="fas fa-shield-alt"></i> KYC Verified</span>
                 <?php else: ?>

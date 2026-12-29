@@ -62,12 +62,21 @@ $csrf = csrf_token();
       </div>
 
       <!-- Duration -->
+      <?php
+      $rentalBasis = $pg['rental_basis'] ?? 'monthly';
+      $allowedMonths = match ($rentalBasis) {
+          '6_months'       => [6],
+          '1_year'         => [12],
+          '6_or_12_months' => [6, 12],
+          default          => range(1, 12),
+      };
+      ?>
       <div class="form-group">
         <label class="form-label" for="duration">Planned Stay Duration</label>
         <select id="duration" name="duration_months" class="form-select">
-          <?php for ($m = 1; $m <= 12; $m++): ?>
-            <option value="<?= $m ?>"><?= $m ?> month<?= $m > 1 ? 's' : '' ?></option>
-          <?php endfor; ?>
+          <?php foreach ($allowedMonths as $m): ?>
+            <option value="<?= $m ?>"><?= $m ?> month<?= $m > 1 ? 's' : '' ?><?= $m === 12 ? ' (1 Year)' : '' ?></option>
+          <?php endforeach; ?>
         </select>
       </div>
 

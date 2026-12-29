@@ -73,26 +73,26 @@ $unread_notifs = unread_notification_count($pdo_side, (int)($_SESSION['user_id']
         <?php elseif ($role === 'owner'): ?>
             <!-- OWNER SIDEBAR -->
             <div class="sidebar-section">Business</div>
-            <a href="dashboard.php" class="sidebar-link <?= $current_page == 'dashboard.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/owner/dashboard.php" class="sidebar-link <?= $current_page == 'dashboard.php' ? 'active' : '' ?>">
                 <i class="fas fa-tachometer-alt"></i> Dashboard
             </a>
-            <a href="listings.php" class="sidebar-link <?= $current_page == 'listings.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/owner/listings.php" class="sidebar-link <?= $current_page == 'listings.php' ? 'active' : '' ?>">
                 <i class="fas fa-home"></i> My Listings
             </a>
-            <a href="add-listing.php" class="sidebar-link <?= $current_page == 'add-listing.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/owner/add-listing.php" class="sidebar-link <?= $current_page == 'add-listing.php' ? 'active' : '' ?>">
                 <i class="fas fa-plus-circle"></i> Add Listing
             </a>
 
             <div class="sidebar-section">Operations</div>
-            <a href="bookings.php" class="sidebar-link <?= $current_page == 'bookings.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/owner/bookings.php" class="sidebar-link <?= $current_page == 'bookings.php' ? 'active' : '' ?>">
                 <i class="fas fa-calendar-check"></i> Bookings
             </a>
-            <a href="payments.php" class="sidebar-link <?= $current_page == 'payments.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/owner/payments.php" class="sidebar-link <?= $current_page == 'payments.php' ? 'active' : '' ?>">
                 <i class="fas fa-money-bill-wave"></i> Payments
             </a>
 
             <div class="sidebar-section">Engagement</div>
-            <a href="reviews.php" class="sidebar-link <?= $current_page == 'reviews.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/owner/reviews.php" class="sidebar-link <?= $current_page == 'reviews.php' ? 'active' : '' ?>">
                 <i class="fas fa-star"></i> Reviews
             </a>
             <a href="<?= BASE_URL ?>/complaints.php" class="sidebar-link <?= $current_page == 'complaints.php' ? 'active' : '' ?>">
@@ -100,23 +100,23 @@ $unread_notifs = unread_notification_count($pdo_side, (int)($_SESSION['user_id']
             </a>
 
             <div class="sidebar-section">Settings</div>
-            <a href="profile.php" class="sidebar-link <?= $current_page == 'profile.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/owner/profile.php" class="sidebar-link <?= $current_page == 'profile.php' ? 'active' : '' ?>">
                 <i class="fas fa-user-shield"></i> Profile & KYC
             </a>
 
         <?php else: ?>
             <!-- STUDENT SIDEBAR -->
             <div class="sidebar-section">Main</div>
-            <a href="dashboard.php" class="sidebar-link <?= $current_page == 'dashboard.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/user/dashboard.php" class="sidebar-link <?= $current_page == 'dashboard.php' ? 'active' : '' ?>">
                 <i class="fas fa-tachometer-alt"></i> Dashboard
             </a>
-            <a href="bookings.php" class="sidebar-link <?= $current_page == 'bookings.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/user/bookings.php" class="sidebar-link <?= $current_page == 'bookings.php' ? 'active' : '' ?>">
                 <i class="fas fa-calendar-check"></i> My Bookings
             </a>
-            <a href="saved.php" class="sidebar-link <?= $current_page == 'saved.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/user/saved.php" class="sidebar-link <?= $current_page == 'saved.php' ? 'active' : '' ?>">
                 <i class="fas fa-heart"></i> Saved PGs
             </a>
-            <a href="compare.php" class="sidebar-link <?= $current_page == 'compare.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/user/compare.php" class="sidebar-link <?= $current_page == 'compare.php' ? 'active' : '' ?>">
                 <i class="fas fa-balance-scale"></i> Compare
             </a>
 
