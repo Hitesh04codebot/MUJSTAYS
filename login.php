@@ -158,13 +158,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </button>
       </form>
 
-      <div style="margin-top:32px;padding:20px;background:var(--bg2);border-radius:var(--radius);font-size:13px;color:var(--text-muted)">
-        <strong style="color:var(--primary)">Demo Accounts:</strong><br>
-        Student: student@mujstays.com · Password: Student@1234<br>
-        Owner: owner@mujstays.com · Password: Owner@1234<br>
-        Admin: admin@mujstays.com · Password: Admin@1234
-      </div>
-
       <p style="text-align:center;margin-top:24px;font-size:14px;color:var(--text-muted)">
         Don't have an account? <a href="<?= BASE_URL ?>/signup.php" style="font-weight:700">Sign up free →</a>
       </p>

@@ -55,7 +55,7 @@ $bk->execute($params); $bookings=$bk->fetchAll();
       <span style="font-size:14px;color:var(--text-muted)"><?= $total ?> total booking<?= $total!==1?'s':'' ?></span>
     </div>
     <div class="tabs" style="margin-bottom:24px">
-      <?php foreach(['all'=>'All','pending'=>'⏳ Pending','confirmed'=>'✅ Confirmed','rejected'=>'❌ Rejected','completed'=>'🏁 Completed'] as $k=>$v): ?>
+      <?php foreach(['all'=>'All','pending'=>'Pending','confirmed'=>'Confirmed','rejected'=>'Rejected','completed'=>'Completed'] as $k=>$v): ?>
         <button class="tab-btn <?= $filter===$k?'active':'' ?>" onclick="window.location.href='?filter=<?= $k ?>'"> <?= $v ?></button>
       <?php endforeach; ?>
     </div>

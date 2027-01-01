@@ -62,7 +62,7 @@ $top_pgs = $pdo->query("
     <div style="margin-bottom:28px"><h2 style="margin-bottom:4px">Admin Dashboard</h2><p style="color:var(--text-muted);margin:0">Platform overview — <?= date('d F Y') ?></p></div>
 
     <!-- Stats Grid -->
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px">
+    <div class="admin-grid" style="margin-bottom:32px">
       <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-user-graduate"></i></div><div><div class="stat-num"><?= number_format($stats['total_students']) ?></div><div class="stat-label">Students</div></div></div>
       <div class="stat-card"><div class="stat-icon green"><i class="fas fa-user-tie"></i></div><div><div class="stat-num"><?= number_format($stats['total_owners']) ?></div><div class="stat-label">PG Owners</div></div></div>
       <div class="stat-card"><div class="stat-icon navy"><i class="fas fa-home"></i></div><div><div class="stat-num"><?= number_format($stats['active_listings']) ?></div><div class="stat-label">Active Listings</div></div></div>

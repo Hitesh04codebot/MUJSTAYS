@@ -13,12 +13,81 @@
       ham.addEventListener('click', () => {
         ham.classList.toggle('open');
         nav.classList.toggle('open');
+        ham.setAttribute('aria-expanded', ham.classList.contains('open') ? 'true' : 'false');
       });
       nav.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', () => {
         ham.classList.remove('open');
         nav.classList.remove('open');
+        ham.setAttribute('aria-expanded', 'false');
       }));
     }
+  })();
+
+  // ---- Dashboard Sidebar Drawer (<= 768px) ----
+  (function () {
+    if (document.getElementById('sidebar-toggle-btn')) return;
+    const sidebar = document.querySelector('.dashboard-layout .sidebar');
+    const main = document.querySelector('.dashboard-layout .main-content');
+    if (!sidebar || !main) return;
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'sidebar-backdrop';
+    sidebar.parentNode.insertBefore(backdrop, sidebar);
+
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'sidebar-toggle-btn';
+    toggleBtn.id = 'sidebar-toggle-btn';
+    toggleBtn.setAttribute('aria-label', 'Toggle dashboard menu');
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    toggleBtn.innerHTML = '<i class="fas fa-bars"></i> Menu';
+    main.insertBefore(toggleBtn, main.firstChild);
+
+    const closeSidebar = () => {
+      sidebar.classList.remove('open');
+      backdrop.classList.remove('open');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      const isOpen = sidebar.classList.toggle('open');
+      backdrop.classList.toggle('open', isOpen);
+      toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    backdrop.addEventListener('click', closeSidebar);
+    sidebar.querySelectorAll('.sidebar-link').forEach(link => {
+      link.addEventListener('click', closeSidebar);
+    });
+  })();
+
+  // ---- Wrap any bare tables in .table-wrap ----
+  document.querySelectorAll('table').forEach(tbl => {
+    if (!tbl.closest('.table-wrap')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    }
+  });
+
+  // ---- Auto-scroll .steps slowly on mobile ----
+  (function () {
+    const steps = document.querySelector('.steps');
+    if (!steps || window.innerWidth > 768) return;
+    let paused = false;
+    steps.addEventListener('touchstart', () => { paused = true; }, { passive: true });
+    steps.addEventListener('touchend', () => { paused = false; }, { passive: true });
+    steps.addEventListener('mouseenter', () => { paused = true; });
+    steps.addEventListener('mouseleave', () => { paused = false; });
+    setInterval(() => {
+      if (paused) return;
+      if (steps.scrollLeft + steps.clientWidth >= steps.scrollWidth - 1) {
+        steps.scrollLeft = 0;
+      } else {
+        steps.scrollLeft += 1;
+      }
+    }, 30);
   })();
 
   // ---- Accordion ----

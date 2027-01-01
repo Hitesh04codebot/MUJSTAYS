@@ -78,6 +78,12 @@ $bookings = $stmt->fetchAll();
             </form>
         </div>
 
+        <select class="form-select bookings-filter-select" aria-label="Filter bookings by status" onchange="window.location.href=this.value">
+            <?php foreach(['all'=>'All','pending'=>'Pending','confirmed'=>'Confirmed','rejected'=>'Rejected','cancelled'=>'Cancelled','completed'=>'Completed'] as $k=>$v): ?>
+                <option value="?filter=<?= $k ?><?= $search ? '&search='.urlencode($search) : '' ?>" <?= $filter===$k?'selected':'' ?>><?= $v ?></option>
+            <?php endforeach; ?>
+        </select>
+
         <div class="tabs" style="margin-bottom:24px">
             <?php foreach(['all'=>'All','pending'=>'Pending','confirmed'=>'Confirmed','rejected'=>'Rejected','cancelled'=>'Cancelled','completed'=>'Completed'] as $k=>$v): ?>
                 <a href="?filter=<?= $k ?><?= $search ? '&search='.urlencode($search) : '' ?>" class="tab-btn <?= $filter===$k?'active':'' ?>" style="text-decoration:none">

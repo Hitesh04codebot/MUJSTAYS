@@ -208,14 +208,13 @@ if ($tab === 'transactions') {
                     <form method="GET" style="display:flex; gap:12px; flex-wrap:wrap">
                         <input type="hidden" name="tab" value="transactions">
                         <input type="text" name="q" class="form-control" placeholder="Search ID or Payer name..." value="<?= htmlspecialchars($_GET['q'] ?? '') ?>" style="max-width:300px">
-                        <select name="status" class="form-select" style="max-width:160px">
+                        <select name="status" class="form-select" style="max-width:160px" onchange="this.form.submit()">
                             <option value="">All Statuses</option>
                             <option value="success" <?= ($_GET['status']??'') === 'success' ? 'selected':'' ?>>Success</option>
                             <option value="failed" <?= ($_GET['status']??'') === 'failed' ? 'selected':'' ?>>Failed</option>
                             <option value="initiated" <?= ($_GET['status']??'') === 'initiated' ? 'selected':'' ?>>Initiated</option>
                             <option value="refunded" <?= ($_GET['status']??'') === 'refunded' ? 'selected':'' ?>>Refunded</option>
                         </select>
-                        <button type="submit" class="btn btn-primary">Filter</button>
                         <?php if(!empty($_GET['q']) || !empty($_GET['status'])): ?><a href="payments.php?tab=transactions" class="btn btn-secondary">Clear</a><?php endif; ?>
                     </form>
                 </div>
