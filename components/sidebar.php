@@ -116,7 +116,7 @@ $unread_notifs = unread_notification_count($pdo_side, (int)($_SESSION['user_id']
             <a href="<?= BASE_URL ?>/user/saved.php" class="sidebar-link <?= $current_page == 'saved.php' ? 'active' : '' ?>">
                 <i class="fas fa-heart"></i> Saved PGs
             </a>
-            <a href="<?= BASE_URL ?>/user/compare.php" class="sidebar-link <?= $current_page == 'compare.php' ? 'active' : '' ?>">
+            <a href="#" onclick="openCompareDemoModal(event)" class="sidebar-link <?= $current_page == 'compare.php' ? 'active' : '' ?>">
                 <i class="fas fa-balance-scale"></i> Compare
             </a>
 
@@ -124,19 +124,19 @@ $unread_notifs = unread_notification_count($pdo_side, (int)($_SESSION['user_id']
             <a href="<?= BASE_URL ?>/complaints.php" class="sidebar-link <?= $current_page == 'complaints.php' ? 'active' : '' ?>">
                 <i class="fas fa-flag"></i> Complaints
             </a>
-            <a href="notifications.php" class="sidebar-link <?= $current_page == 'notifications.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/user/notifications.php" class="sidebar-link <?= $current_page == 'notifications.php' ? 'active' : '' ?>">
                 <i class="fas fa-bell"></i> Notifications
                 <?php if ($unread_notifs > 0): ?><span class="badge badge-danger" style="font-size:10px;margin-left:auto"><?= $unread_notifs ?></span><?php endif; ?>
             </a>
-            <a href="reviews.php" class="sidebar-link <?= $current_page == 'reviews.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/user/reviews.php" class="sidebar-link <?= $current_page == 'reviews.php' ? 'active' : '' ?>">
                 <i class="fas fa-star"></i> My Reviews
             </a>
-            <a href="payments.php" class="sidebar-link <?= $current_page == 'payments.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/user/payments.php" class="sidebar-link <?= $current_page == 'payments.php' ? 'active' : '' ?>">
                 <i class="fas fa-receipt"></i> Payments
             </a>
 
             <div class="sidebar-section">Settings</div>
-            <a href="profile.php" class="sidebar-link <?= $current_page == 'profile.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/user/profile.php" class="sidebar-link <?= $current_page == 'profile.php' ? 'active' : '' ?>">
                 <i class="fas fa-user"></i> Profile
             </a>
         <?php endif; ?>
@@ -147,3 +147,57 @@ $unread_notifs = unread_notification_count($pdo_side, (int)($_SESSION['user_id']
         </a>
     </nav>
 </div>
+
+<!-- Compare Demo Preview Modal -->
+<div id="compare-demo-modal" style="display:none;position:fixed;inset:0;background:rgba(7,27,58,0.82);backdrop-filter:blur(4px);z-index:2000;align-items:center;justify-content:center;padding:16px;">
+    <div style="position:relative;width:100%;max-width:760px;background:#071b3a;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.12);">
+        <div style="position:absolute;top:12px;right:12px;display:flex;gap:8px;z-index:10;">
+            <button type="button" id="compare-demo-mute-btn" onclick="toggleCompareDemoSound()" aria-label="Toggle sound" style="width:40px;height:40px;border-radius:50%;border:none;background:rgba(7,27,58,0.78);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;">
+                <i class="fas fa-volume-up"></i>
+            </button>
+            <button type="button" onclick="closeCompareDemoModal()" aria-label="Close preview" style="width:40px;height:40px;border-radius:50%;border:none;background:rgba(7,27,58,0.78);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <video id="compare-demo-video" playsinline loop style="display:block;width:100%;max-height:80dvh;object-fit:contain;background:#000;">
+            <source src="<?= BASE_URL ?>/assets/videos/compare-demo.mp4" type="video/mp4">
+        </video>
+    </div>
+</div>
+
+<script>
+function openCompareDemoModal(e) {
+    if (e) e.preventDefault();
+    const modal = document.getElementById('compare-demo-modal');
+    const video = document.getElementById('compare-demo-video');
+    const muteBtn = document.getElementById('compare-demo-mute-btn');
+    if (!modal || !video) return;
+    modal.style.display = 'flex';
+    video.currentTime = 0;
+    video.muted = false;
+    if (muteBtn) muteBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+    video.play().catch(() => {
+        video.muted = true;
+        if (muteBtn) muteBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+        video.play();
+    });
+}
+function closeCompareDemoModal() {
+    const modal = document.getElementById('compare-demo-modal');
+    const video = document.getElementById('compare-demo-video');
+    if (video) video.pause();
+    if (modal) modal.style.display = 'none';
+}
+function toggleCompareDemoSound() {
+    const video = document.getElementById('compare-demo-video');
+    const muteBtn = document.getElementById('compare-demo-mute-btn');
+    if (!video) return;
+    video.muted = !video.muted;
+    if (muteBtn) {
+        muteBtn.innerHTML = video.muted ? '<i class="fas fa-volume-mute"></i>' : '<i class="fas fa-volume-up"></i>';
+    }
+}
+document.getElementById('compare-demo-modal')?.addEventListener('click', function(e) {
+    if (e.target === this) closeCompareDemoModal();
+});
+</script>

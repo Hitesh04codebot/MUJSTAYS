@@ -230,17 +230,17 @@ window.addEventListener('scroll', function() {
       <div class="step">
         <div class="step-icon" style="background:var(--primary);color:#fff;font-size:20px"><i class="fas fa-search"></i></div>
         <h3>Search & Filter</h3>
-        <p>Browse verified PGs. Filter by area, budget, room type, gender preference, and amenities to find your match.</p>
+        <p>Filter verified PGs by area, budget, room type, and amenities.</p>
       </div>
       <div class="step">
         <div class="step-icon" style="background:var(--primary);color:#fff;font-size:20px"><i class="fas fa-balance-scale"></i></div>
         <h3>Compare & Book</h3>
-        <p>Compare up to 3 PGs side-by-side. Chat with owners directly. Book online with no middlemen or hidden fees.</p>
+        <p>Compare up to 3 PGs, chat with owners, and book online.</p>
       </div>
       <div class="step">
         <div class="step-icon" style="background:var(--primary);color:#fff;font-size:20px"><i class="fas fa-key"></i></div>
         <h3>Move In & Review</h3>
-        <p>Get a booking confirmation. Move in on your chosen date and leave a review to help future MUJ students.</p>
+        <p>Confirm your booking, move in, and share your review.</p>
       </div>
     </div>
   </div>

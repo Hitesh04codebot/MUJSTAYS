@@ -179,6 +179,28 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"LodgingBusiness","name":"<?= addslashes($pg['title']) ?>","address":{"@type":"PostalAddress","streetAddress":"<?= addslashes($pg['address']) ?>"},"priceRange":"₹<?= $pg['price_min'] ?>-₹<?= $pg['price_max'] ?>","aggregateRating":{"@type":"AggregateRating","ratingValue":"<?= $pg['avg_rating'] ?>","reviewCount":"<?= $pg['total_reviews'] ?>"}}</script>
+  <style>
+    .pg-detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 32px;
+      align-items: start;
+    }
+    .pg-detail-grid > * {
+      min-width: 0;
+    }
+    @media (max-width: 900px) {
+      .pg-detail-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+    @media (max-width: 768px) {
+      .pg-map-card {
+        display: none;
+      }
+    }
+  </style>
 </head>
 <body>
 <?php require_once 'components/navbar.php'; ?>
@@ -198,7 +220,7 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
 
 <div class="section-sm">
   <div class="container">
-    <div style="display:grid;grid-template-columns:1fr 350px;gap:32px;align-items:start">
+    <div class="pg-detail-grid">
 
       <!-- LEFT COLUMN -->
       <div>
@@ -329,17 +351,25 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
         <?php endif; ?>
 
         <!-- Map -->
-        <div class="card" style="margin-bottom:24px">
+        <div class="card pg-map-card" style="margin-bottom:24px">
           <div class="card-body">
             <h3 style="margin-bottom:16px"><i class="fas fa-map-marked-alt" style="color:var(--accent)"></i> Location Map</h3>
             <?php 
-              $map_query = (!empty($pg['latitude']) && !empty($pg['longitude'])) 
-                ? $pg['latitude'] . ',' . $pg['longitude'] 
-                : urlencode($pg['address']); 
+              if (!empty($pg['latitude']) && !empty($pg['longitude'])) {
+                $lat = (float)$pg['latitude'];
+                $lng = (float)$pg['longitude'];
+                $delta = 0.006;
+                $bbox = ($lng - $delta) . ',' . ($lat - $delta) . ',' . ($lng + $delta) . ',' . ($lat + $delta);
+                $map_src = "https://www.openstreetmap.org/export/embed.html?bbox={$bbox}&layer=mapnik&marker={$lat},{$lng}";
+              } else {
+                $map_src = "https://www.google.com/maps?q=" . urlencode($pg['address']) . "&t=&z=15&ie=UTF8&iwloc=&output=embed";
+              }
             ?>
             <iframe class="map-embed"
-              src="https://maps.google.com/maps?q=<?= $map_query ?>&output=embed&z=15"
-              loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade">
+              style="width:100%;height:300px;border:0;display:block;border-radius:var(--radius-lg)"
+              width="100%" height="300"
+              src="<?= htmlspecialchars($map_src) ?>"
+              allowfullscreen referrerpolicy="no-referrer-when-downgrade">
             </iframe>
             <div style="margin-top:12px;font-size:13px;color:var(--text-muted)">
               <i class="fas fa-map-marker-alt" style="color:var(--accent)"></i>
@@ -581,12 +611,12 @@ $available_beds_all= array_sum(array_column($room_types, 'available_beds'));
 </div>
 
 <!-- Sticky mobile CTA -->
-<div style="display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);padding:12px 16px;z-index:700;align-items:center;justify-content:space-between" id="mobile-cta">
-  <div>
-    <div style="font-weight:800;color:var(--primary);font-size:18px"><?= format_currency($pg['price_min']) ?>/mo</div>
+<div style="display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);padding:12px 16px;z-index:700;align-items:center;justify-content:space-between;gap:12px" id="mobile-cta">
+  <div style="flex-shrink:0">
+    <div style="font-weight:800;color:var(--primary);font-size:18px;line-height:1.2"><?= format_currency($pg['price_min']) ?>/mo</div>
     <div style="font-size:12px;color:var(--text-muted)">onwards</div>
   </div>
-  <button class="btn btn-primary btn-lg" onclick="openModal('booking-modal')">Book Now</button>
+  <button class="btn btn-primary" style="width:auto;white-space:nowrap;flex-shrink:0;padding:10px 20px" onclick="openModal('booking-modal')">Book Now</button>
 </div>
 
 <?php require_once 'components/footer.php'; ?>

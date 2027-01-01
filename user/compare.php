@@ -65,6 +65,13 @@ $amenities = [
         .check-yes { color: var(--success); font-size: 18px; }
         .check-no { color: var(--text-light); font-size: 18px; opacity: 0.3; }
         .room-tag { display: inline-block; padding: 4px 10px; background: var(--bg2); border-radius: 6px; font-size: 12px; margin: 2px; }
+        .compare-view-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 8px 14px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.65); color: #fff; font-weight: 600; font-size: 13px; text-decoration: none; background: rgba(255,255,255,0.08); transition: background .2s, border-color .2s; }
+        .compare-view-btn:hover { background: #fff; color: var(--primary); border-color: #fff; }
+        #compare-bar, .compare-bar { display: none !important; }
+        @media (max-width: 768px) {
+            .compare-table th, .compare-table td { padding: 12px; }
+            .compare-table .row-label { width: 120px; font-size: 13px; }
+        }
     </style>
 </head>
 <body>
@@ -86,11 +93,11 @@ $amenities = [
                         <?php foreach ($pgs as $pg): ?>
                         <th style="vertical-align: middle;">
                             <div class="compare-pg-header">
-                                <div class="compare-pg-title" style="font-size: 18px; margin-bottom: 8px;"><?= htmlspecialchars($pg['title']) ?></div>
-                                <div class="compare-pg-location" style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">
+                                <div class="compare-pg-title" style="font-size: 18px; margin-bottom: 8px; color: #fff;"><?= htmlspecialchars($pg['title']) ?></div>
+                                <div class="compare-pg-location" style="font-size:13px; color:rgba(255,255,255,0.85); margin-bottom:16px;">
                                     <i class="fas fa-map-marker-alt" style="color:var(--accent);"></i> <?= htmlspecialchars($pg['area_name']) ?>
                                 </div>
-                                <a href="<?= BASE_URL ?>/pg-detail.php?id=<?= $pg['id'] ?>" class="btn btn-outline btn-sm" style="width: 100%;">View Details</a>
+                                <a href="<?= BASE_URL ?>/pg-detail.php?id=<?= $pg['id'] ?>" class="compare-view-btn">View Details</a>
                             </div>
                         </th>
                         <?php endforeach; ?>
@@ -172,5 +179,6 @@ $amenities = [
 </main>
 
 <?php require_once '../components/footer.php'; ?>
+<script>sessionStorage.removeItem('compareList');</script>
 </body>
 </html>

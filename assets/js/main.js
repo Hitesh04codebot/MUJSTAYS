@@ -370,3 +370,11 @@
     observer.observe(el);
   });
 })();
+
+// Scroll active sidebar link into view on horizontal mobile strip
+document.addEventListener('DOMContentLoaded', () => {
+  const activeSideLink = document.querySelector('.sidebar-menu .sidebar-link.active');
+  if (activeSideLink && window.innerWidth <= 992) {
+    activeSideLink.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+  }
+});
